@@ -76,7 +76,7 @@ ruby{ruby-position:over}ruby rt{font-size:.58em;font-weight:500;color:#75847c;le
 
 /* Connected travel legs, visually distinct from destination cards */
 .route-leg{display:grid;grid-template-columns:48px 18px minmax(0,1fr);gap:8px;align-items:stretch;margin:0 0 0 -48px;min-height:62px;color:#51645b}.route-leg-time{font-size:11px;text-align:right;padding-top:11px;font-variant-numeric:tabular-nums;color:#7b8a82}.route-leg-line{display:flex;justify-content:center;position:relative}.route-leg-line:before{content:"";position:absolute;top:0;bottom:0;left:8px;border-left:3px dotted #83b8a3}.route-bus .route-leg-line:before,.route-train .route-leg-line:before{border-left:4px solid #6aa6bf}.route-leg-content{display:flex;gap:10px;align-items:flex-start;padding:9px 10px 12px;border-bottom:1px solid var(--line);font-size:12px}.route-leg-content>div{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:9px;row-gap:3px}.route-leg-content strong{font-size:13px;color:#314d42;font-weight:650}.route-leg-content small{color:#78887f;font-size:11px}.route-leg-content a{color:#426e5d;font-size:11px;text-decoration:none;white-space:nowrap}.route-leg-icon{font-size:17px;line-height:1.3}.stop-transport article{background:#f7f9f7;border-color:#e6ebe5;box-shadow:none}.stop-transport .desc{display:none}.stop-transport .meta .era-inline{display:none}.look-detail{margin:6px 0;font-size:12px;color:#53685d}.look-detail summary{cursor:pointer;font-weight:600}.look-detail p{margin:5px 0;background:#f2f5f0;padding:8px 10px;border-radius:7px}.stop .deep summary{font-weight:600}.weather-day{margin:8px 0 12px}.weather-period{padding:8px 12px}.weather-period h3{margin-bottom:2px}.weather-details{font-size:11px}@media(max-width:767px){.route-leg{margin-left:-15px;grid-template-columns:0px 14px minmax(0,1fr);gap:7px}.route-leg-time{display:none}.route-leg-line:before{left:6px}.route-leg-content{padding:9px 4px 11px}.route-leg-content strong{font-size:12px}.route-leg-content small{font-size:11px}.weather-day{margin:7px 0 11px}}
-</style></head><body><header><small>JAPAN JOURNEY · 2026.12.06—12.10</small><h1>熊野古道 × 京都歷史散策</h1></header><main>
+.first-route-leg{margin-top:9px}.first-route-leg .route-leg-content{background:#f2f6f2;border-radius:8px 8px 0 0}.first-route-leg .route-leg-line:before{border-left-color:#8db6a1}</style></head><body><header><small>JAPAN JOURNEY · 2026.12.06—12.10</small><h1>熊野古道 × 京都歷史散策</h1></header><main>
 <div class="flight"><article><small>✈ 去程 · 12/6（日）</small><b>台北 TPE 09:00 → 大阪 KIX 12:20</b><div>Thai Lion Air SL396 · 約 2 小時 20 分</div><small>依你提供的機票截圖</small></article><article><small>✈ 回程 · 12/10（四）</small><b>大阪 KIX 20:55 → 台北 TPE 23:15</b><div>AirAsia AK177 · 約 3 小時 20 分</div><small>依你提供的機票截圖</small></article></div>
 <div class="tabs"><button class="active" data-tab="d6">12/6 入境・田邊</button><button data-tab="d7">12/7 熊野古道</button><button data-tab="d8">12/8 京都東山</button><button data-tab="d9">12/9 戰國・祇園</button><button data-tab="d10">12/10 回國</button><button data-tab="guide">可看性總覽</button><button data-tab="travel">交通提醒</button></div>
 <div class="toolbar" aria-label="旅行工具"><div class="tools"><button class="tool-icon" onclick="window.print()" aria-label="列印或另存 PDF" title="列印／另存 PDF" data-tooltip="列印／另存 PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 15h12v6H6zM18 12h.01"/></svg></button><button class="tool-icon" onclick="exportVisits()" aria-label="匯出打卡 CSV" title="匯出打卡 CSV" data-tooltip="匯出打卡 CSV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg></button><button class="tool-icon" onclick="copyVisits()" aria-label="複製打卡紀錄" title="複製打卡紀錄給 ChatGPT" data-tooltip="複製紀錄給 ChatGPT"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button><button class="tool-icon danger-icon" onclick="resetChecks()" aria-label="清除打卡紀錄" title="清除打卡紀錄" data-tooltip="清除打卡紀錄"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 15H6L5 6m5 4v7m4-7v7"/></svg></button></div><span class="muted" id="progressText"></span></div><div class="progress"><div id="progressBar"></div></div>
@@ -186,6 +186,17 @@ function legHtml(x,leg,prev){
  const route=directions(leg[0],leg[1],mode);
  return '<div class="route-leg route-'+kind+'"><div class="route-leg-time">'+(prev?.end||'')+'</div><div class="route-leg-line"><span></span></div><div class="route-leg-content"><span class="route-leg-icon">'+icon+'</span><div><strong>'+title+'</strong><small>'+info+'</small><a href="'+route+'" target="_blank" rel="noopener noreferrer">查看路線 ↗</a></div></div></div>';
 }
+const firstLegDetails={
+ 7:{from:'ホテル紀伊田辺',to:'紀伊田辺駅',mode:'walking',title:'飯店 → 紀伊田辺駅',info:'步行約 5 分鐘｜06:40 前抵達巴士站'},
+ 8:{from:'アパホテル〈大阪肥後橋駅前タワー〉',to:'三十三間堂',mode:'transit',title:'飯店 → 三十三間堂',info:'京阪・步行轉乘｜班次依當日查詢'},
+ 9:{from:'GLANSIT KYOTO KAWARAMACHI',to:'元離宮二条城',mode:'transit',title:'飯店 → 二条城',info:'大眾運輸｜班次依當日查詢'},
+ 10:{from:'東横INN大阪なんば日本橋',to:'日本橋でんでんタウン',mode:'walking',title:'飯店 → 日本橋電電街',info:'步行｜依現場路線'}
+};
+function firstLegHtml(day){
+ const d=firstLegDetails[day];if(!d)return '';
+ const url=directions(d.from,d.to,d.mode),walk=d.mode==='walking';
+ return '<div class="route-leg route-'+(walk?'walk':'transit')+' first-route-leg"><div class="route-leg-time"></div><div class="route-leg-line"><span></span></div><div class="route-leg-content"><span class="route-leg-icon">'+(walk?'🚶':'🚉')+'</span><div><strong>'+d.title+'</strong><small>'+d.info+'</small><a href="'+url+'" target="_blank" rel="noopener noreferrer">查看路線 ↗</a></div></div></div>';
+}
 function render(){
  for(const day of [6,7,8,9,10]){
   const entries=places.filter(x=>x.day===day);
@@ -195,10 +206,10 @@ function render(){
    const mode=routeMode(day,x,origin);
    const leg=routeOverrides[x.id]||[origin,x.map,mode];
    const isTransport=transportEntries.has(x.id);
-   const showLeg=isTransport||i>0&&!(x.id==='flight10');
+   const showLeg=(isTransport||i>0&&x.id!=='flight10')&&!(i===0&&day!==7);
    const label=x.score?'可看性 '+ '★'.repeat(x.score)+'☆'.repeat(5-x.score):'';
    const content='<div class="stop'+(isTransport?' stop-transport':'')+'"><div class="time">'+x.time+'</div><article><div class="top"><h3>'+x.name+'</h3>'+(label?'<span class="stars">'+label+'</span>':'')+'</div><div class="meta"><span class="era-inline">'+x.era+'</span></div>'+(x.desc?'<p class="desc">'+x.desc+'</p>':'')+(deepHistory[x.id]?'<details class="deep"><summary>歷史與參觀重點｜'+deepHistory[x.id].heading+'</summary><p>'+deepHistory[x.id].context+'</p><p><b>現場怎麼看：</b>'+deepHistory[x.id].focus+'</p></details>':'')+(x.score&&x.look?'<details class="look-detail"><summary>值得看</summary><p>'+x.look+'</p></details>':'')+((x.score||x.checkable)?'<div class="actions"><button id="check-'+x.id+'" onclick="toggle(\''+x.id+'\')">○ 尚未參觀</button><div class="checktime" id="time-'+x.id+'"></div></div>':'')+'</article></div>';
-   return (showLeg?legHtml(x,leg,prev):'')+content;
+   return (i===0?firstLegHtml(day):'')+(showLeg?legHtml(x,leg,prev):'')+content;
   }).join('');
  }
 }
