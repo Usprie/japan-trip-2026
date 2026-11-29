@@ -190,7 +190,7 @@ const tileSources=[
 ];
 let tileIndex=0, tileLayer=null, tileErrors=0, tilesLoaded=false;
 const status=document.createElement('div');status.className='map-tile-status';status.setAttribute('role','status');status.textContent='地圖載入中…';el.appendChild(status);
-const mapLink=document.createElement('a');mapLink.className='map-external-link';mapLink.href='https://www.google.com/maps';mapLink.target='_blank';mapLink.rel='noopener noreferrer';mapLink.textContent='Google 地圖 ↗';el.appendChild(mapLink);
+
 function loadTiles(index){
  tileIndex=index;tileErrors=0;tilesLoaded=false;
  if(tileLayer)map.removeLayer(tileLayer);
