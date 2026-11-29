@@ -240,7 +240,7 @@ async function loadDailyWeather(){
    if(!forecast)return '<article class="weather-period"><h3>'+heading+'</h3><div class="weather-details">尚無可用預報，請稍後再查看</div></article>';
    return '<article class="weather-period"><h3>'+heading+' <span style="font-weight:400;color:#77877d">'+start+':00–'+end+':00</span></h3><div class="weather-summary">'+weatherIcon(forecast.code)+' '+weatherDescription(forecast.code)+' · '+forecast.min+'–'+forecast.max+'°C</div><div class="weather-details">☔ 降雨機率最高 '+(forecast.rain===null?'—':forecast.rain+'%')+'　💨 風速最高 '+(forecast.wind===null?'—':forecast.wind+' km/h')+'</div></article>';
   });
-  container.innerHTML=cards.join('')+''';
+  container.innerHTML=cards.join('');
  }
 }
 window.addEventListener('DOMContentLoaded',()=>{loadDailyWeather().catch(()=>{document.querySelectorAll('.weather-loading').forEach(el=>el.textContent='目前無法取得天氣資料，請稍後重新整理');});});
