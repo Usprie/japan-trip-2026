@@ -296,6 +296,12 @@ ruby{ruby-position:over}ruby rt{font-size:.58em;font-weight:500;color:#75847c;le
 /* v61: use a truly centered separator inside the right-aligned clock column */
 .timeline .trip-clock{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;text-align:center!important;font-variant-numeric:tabular-nums!important}
 .timeline .trip-clock .range-separator{display:block!important;align-self:center!important;width:auto!important;margin:3px auto!important;text-align:center!important;font-size:12px!important;line-height:1!important}
+
+/* v63: preview beneath title, keep expanded historical layout */
+.timeline .compact-stop .stop-summary-description{display:block!important;font-size:12px!important;line-height:1.65!important;color:#71857a!important;font-weight:400!important;letter-spacing:0!important;margin:5px 0 0!important;overflow-wrap:anywhere!important}
+.timeline .compact-stop .stop-summary-meta{margin-top:7px!important}
+.timeline .compact-stop .expanded-history{margin-top:4px!important}
+.timeline .compact-stop .expanded-history h4{margin-top:0!important}
 </style></head><body><header><small>JAPAN JOURNEY · 2026.12.06—12.10</small><h1>大阪・京都歷史散策</h1></header><main>
 <div class="flight"><article><small>✈ 去程 · 12/6（日）</small><b>台北 TPE 09:00 → 大阪 KIX 12:20</b><div>Thai Lion Air SL396 · 約 2 小時 20 分</div></article><article><small>✈ 回程 · 12/10（四）</small><b>大阪 KIX 20:55 → 台北 TPE 23:15</b><div>AirAsia AK177 · 約 3 小時 20 分</div></article></div>
 <div class="tabs"><button class="active" data-tab="d6"><span class="tab-full">12/6 梅田購物</span><span class="tab-short">12/6</span></button><button data-tab="d7"><span class="tab-full">12/7 二条城・祇園</span><span class="tab-short">12/7</span></button><button data-tab="d8"><span class="tab-full">12/8 東山古寺</span><span class="tab-short">12/8</span></button><button data-tab="d9"><span class="tab-full">12/9 清水・難波</span><span class="tab-short">12/9</span></button><button data-tab="d10"><span class="tab-full">12/10 回國</span><span class="tab-short">12/10</span></button><button data-tab="guide">京都導覽</button></div>
@@ -499,14 +505,14 @@ function render(){
    }
    const history=deepHistory[x.id];
    const historic=!!(x.score||x.checkable);
-   const historyHtml=history&&x.score?'<section class="expanded-history"><div class="expanded-section-label">歷史導覽</div><h4>'+history.heading+'</h4><p>'+history.context+'</p></section>':'';
+   const historyHtml=history&&x.score?'<section class="expanded-history"><h4>'+history.heading+'</h4><p>'+history.context+'</p></section>':'';
    const details='<div class="expanded-content">'+
-    (x.desc?'<div class="expanded-intro">'+x.desc+'</div>':'')+
+    
     (x.hours&&!compactOpeningHours(x.hours)?'<div class="expanded-hours"><span>參觀資訊</span><strong>'+x.hours+'</strong></div>':'')+
     historyHtml+
     (historic&&(x.look||(history&&x.score))?'<div class="expanded-observe merged-observe"><strong>參觀重點</strong>'+(history&&x.score?'<p>'+history.focus+'</p>':'')+(x.look?'<p>'+x.look+'</p>':'')+'</div>':'')+
     (historic?'<div class="expanded-checkin"><button id="check-'+x.id+'" onclick="toggle(\''+x.id+'\')">○ 尚未參觀</button><div class="checktime" id="time-'+x.id+'"></div></div>':'')+'</div>';
-   const summary='<span class="stop-summary-copy"><span class="stop-title">'+x.name+'</span>'+(compactOpeningHours(x.hours)?'<span class="stop-summary-meta">'+compactOpeningHours(x.hours)+'</span>':'')+'</span><span class="stop-expand-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>';
+   const summary='<span class="stop-summary-copy"><span class="stop-title">'+x.name+'</span>'+(x.desc?'<span class="stop-summary-description">'+x.desc+'</span>':'')+(compactOpeningHours(x.hours)?'<span class="stop-summary-meta">'+compactOpeningHours(x.hours)+'</span>':'')+'</span><span class="stop-expand-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>';
    const body='<div class="stop compact-stop"><article><details class="stop-details"><summary>'+summary+'</summary><div class="stop-details-body">'+details+'</div></details></article></div>';
    html+=tripStop(clockText(x.scheduledStart)+'<span class="range-separator">–</span>'+clockText(x.scheduledEnd),x.name,'',body);
    previous=x;
