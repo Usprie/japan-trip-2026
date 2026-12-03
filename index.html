@@ -92,9 +92,9 @@ ruby{ruby-position:over}ruby rt{font-size:.58em;font-weight:500;color:#75847c;le
 .timeline .compact-stop article{grid-column:3;grid-row:1;min-width:0;padding:0;background:none;border:0;box-shadow:none}
 .timeline .compact-stop .stop-details{background:#fff;border:1px solid #e3eae5;border-radius:10px;overflow:hidden}
 .timeline .compact-stop .stop-details>.stop-toggle{cursor:pointer;list-style:none;position:relative;padding:11px 32px 11px 13px;min-height:44px}
-.timeline .compact-stop .stop-details>.stop-toggle::-webkit-details-marker{display:none}
+
 .timeline .compact-stop .stop-details>.stop-toggle:after{content:"⌄";position:absolute;right:12px;top:13px;font-size:16px;color:#729184}
-.timeline .compact-stop .stop-details.is-open>summary:after{transform:rotate(180deg)}
+
 .timeline .compact-stop .stop-title{display:block;font-weight:700;font-size:14px;line-height:1.5;color:#263e34;overflow-wrap:anywhere}
 .timeline .compact-stop .stop-summary-meta{display:block;font-size:11px;line-height:1.5;color:#778a7f;margin-top:3px}
 .timeline .compact-stop .stop-details-body{border-top:1px solid #e8ede9;padding:12px 14px;font-size:13px;line-height:1.85;color:#45584d}
@@ -155,7 +155,7 @@ ruby{ruby-position:over}ruby rt{font-size:.58em;font-weight:500;color:#75847c;le
 .timeline .compact-stop .stop-details.is-open{border-color:#b9d0c2!important;box-shadow:0 7px 23px rgba(28,61,44,.09)!important}
 .timeline .compact-stop .stop-details>.stop-toggle{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;min-height:66px!important;padding:13px 16px!important;list-style:none!important;outline-offset:3px}
 .timeline .compact-stop .stop-details>.stop-toggle::after{content:none!important;display:none!important}
-.timeline .compact-stop .stop-details>.stop-toggle::-webkit-details-marker{display:none!important}
+
 .timeline .compact-stop .stop-details>.stop-toggle:focus-visible{outline:2px solid #398b7c}
 .timeline .compact-stop .stop-summary-copy{display:block;flex:1;min-width:0}
 .timeline .compact-stop .stop-title{font-size:15px!important;line-height:1.5!important;letter-spacing:.005em!important;color:#263f35!important;font-weight:750!important}
@@ -245,14 +245,14 @@ ruby{ruby-position:over}ruby rt{font-size:.58em;font-weight:500;color:#75847c;le
 
 /* v52: single unified three-column timeline based on hand-drawn reference */
 .timeline{--trip-left:94px;--trip-track:24px;--trip-gap:12px;position:relative!important;padding:0!important;border:0!important;margin:16px 0!important}
-.timeline .trip-row{display:grid!important;grid-template-columns:var(--trip-left) var(--trip-track) minmax(0,1fr)!important;column-gap:var(--trip-gap)!important;align-items:stretch!important;margin:0!important;padding:0!important;position:relative!important}
-.timeline .trip-clock{grid-column:1;text-align:right;font-size:12px;font-weight:650;line-height:1.5;color:#486a62;padding:15px 0 0;overflow-wrap:normal;white-space:normal}
+.timeline .trip-row{display:flex!important;align-items:flex-start!important;gap:var(--trip-gap)!important;margin:0!important;padding:0!important;position:relative!important}
+.timeline .trip-clock{flex:0 0 var(--trip-left);min-width:0;text-align:right;font-size:12px;font-weight:650;line-height:1.5;color:#486a62;padding:15px 0 0;overflow-wrap:normal;white-space:normal}
 .timeline .range-separator{display:block;color:#8b9d95;font-size:10px;line-height:1.1}
-.timeline .trip-axis{grid-column:2;display:flex;justify-content:center;align-items:flex-start;position:relative!important;min-height:100%;overflow:visible!important}
+.timeline .trip-axis{position:absolute!important;left:calc(var(--trip-left) + var(--trip-gap));top:0;bottom:0;width:var(--trip-track);display:flex;justify-content:center;align-items:flex-start;overflow:visible!important;pointer-events:none}
 .timeline .trip-axis:before{content:"";position:absolute!important;top:0!important;bottom:0!important;left:50%!important;transform:translateX(-50%)!important;width:2px!important;background:#86b2b9!important;border:0!important;display:block!important}
 .timeline .trip-dot{position:relative;z-index:2;width:13px;height:13px;border:3px solid #fff;border-radius:50%;background:#4d91a1;box-shadow:0 0 0 2px #87b1bc;margin-top:17px}
 .timeline .trip-mode{position:relative;z-index:2;display:flex;justify-content:center;align-items:center;width:27px;height:27px;margin-top:15px;background:#f7f8f5;font-size:16px;line-height:1}
-.timeline .trip-main{grid-column:3;min-width:0;padding:0 0 13px!important}
+.timeline .trip-main{flex:1 1 0%;margin-left:calc(var(--trip-track) + var(--trip-gap));min-width:0;padding:0 0 13px!important}
 .timeline .trip-place .trip-main{padding-bottom:12px!important}
 .timeline .trip-simple{background:#fff;border:1px solid #dfe9e3;border-radius:13px;padding:13px 16px;min-height:55px;display:flex;flex-direction:column;justify-content:center;gap:3px}
 .timeline .trip-simple strong{font-size:14px;color:#28493d;line-height:1.5}
@@ -508,7 +508,7 @@ function render(){
   for(const x of entries){
    if(previous){
     const mode=routeMode(day,x,previous.map);
-    const special=day===9&&x.id==='hotel9';
+    
     const label=mode==='walking'?'步行前往 '+x.name:mode==='transit'?'搭乘大眾運輸前往 '+x.name:'前往 '+x.name;
     html+=tripMove(previous.map,x.map,mode,label,mode==='walking'?'實際步行時間請查看 Google Maps':'預留約 '+x.scheduledLeg+' 分鐘（估計上限）');
    }
