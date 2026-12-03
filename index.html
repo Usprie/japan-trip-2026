@@ -233,6 +233,13 @@ function firstLegHtml(day){
  const title=day===9?'京都飯店 → 法観寺':'大阪飯店 → 日本橋';
  return '<div class="mini-leg"><div class="mini-leg-times"></div><div class="mini-leg-rail"><span class="mini-leg-icon">'+(journeyIcons[mode]||'🚆')+'</span></div><div class="mini-leg-body"><span>'+title+'</span><a href="'+directions(origin,first.map,mode)+'" target="_blank" rel="noopener noreferrer">查看路線 ↗</a></div></div>';
 }
+function compactOpeningHours(raw){
+ if(!raw)return '';
+ const primary=raw.split('；')[0];
+ if(primary.includes('24 小時')||primary.includes('24小時'))return '營業時間 24小時';
+ const match=primary.match(/(\d{1,2}:\d{2})\s*[–—~-]\s*(\d{1,2}:\d{2})/);
+ return match?'營業時間 '+match[1]+' - '+match[2]:'';
+}
 function render(){
  for(const day of [6,7,8,9,10]){
   const entries=places.filter(x=>x.day===day&&!['dinner6','hotel7','hotel8','hotel9'].includes(x.id));
@@ -253,7 +260,7 @@ function render(){
     (isHistoric&&x.look?'<div class="expanded-highlight"><span>值得看</span><p>'+x.look+'</p></div>':'')+
     (isHistoric?'<div class="expanded-checkin"><button id="check-'+x.id+'" onclick="toggle(\''+x.id+'\')">○ 尚未參觀</button><div class="checktime" id="time-'+x.id+'"></div></div>':'')+
     '</div>';
-   const content='<div class="stop compact-stop'+(isTransport?' compact-transport':'')+'"><div class="time">'+x.time+'</div><article><details class="stop-details"><summary><span class="stop-summary-copy"><span class="stop-title">'+x.name+'</span><span class="stop-summary-meta">'+x.era+(x.hours?' · '+x.hours:'')+'</span></span><span class="stop-expand-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="stop-details-body">'+details+'</div></details></article></div>';
+   const content='<div class="stop compact-stop'+(isTransport?' compact-transport':'')+'"><div class="time">'+x.time+'</div><article><details class="stop-details"><summary><span class="stop-summary-copy"><span class="stop-title">'+x.name+'</span><span class="stop-summary-meta">'+compactOpeningHours(x.hours)+'</span></span><span class="stop-expand-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="stop-details-body">'+details+'</div></details></article></div>';
    return (i===0?firstLegHtml(day):'')+(showLeg?legHtml(x,leg,prev):'')+content;
   }).join('');
  }
