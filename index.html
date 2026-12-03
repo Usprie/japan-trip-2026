@@ -224,6 +224,24 @@ ruby{ruby-position:over}ruby rt{font-size:.58em;font-weight:500;color:#75847c;le
 .timeline .airport-journey .airport-segment-info{padding:12px 10px!important}
 @media(min-width:768px){.timeline .compact-stop,.timeline .mini-leg,.timeline .airport-node,.timeline .airport-segment{grid-template-columns:118px 18px minmax(0,1fr)!important;gap:11px!important}.timeline .compact-stop .time{font-size:13px!important}.timeline .compact-stop:after{margin-left:auto!important;margin-right:auto!important}}
 @media(max-width:767px){.timeline .compact-stop,.timeline .mini-leg,.timeline .airport-node,.timeline .airport-segment{grid-template-columns:79px 14px minmax(0,1fr)!important;gap:7px!important}.timeline .compact-stop .time{font-size:11px!important}.timeline .airport-time{font-size:10px!important;white-space:normal!important}.timeline .airport-segment-info,.timeline .mini-leg-body{padding:10px 4px!important}.timeline .airport-segment-info .travel-label,.timeline .mini-leg-body .travel-label{font-size:12px!important}.timeline .airport-segment-info .travel-duration,.timeline .mini-leg-body .travel-duration{font-size:10px!important}.timeline .compact-stop .stop-title{font-size:13px!important}}
+
+/* v51: fix airport duration rendering, transit icon alignment, and terminal rail */
+.timeline .airport-segment-info{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:7px!important;min-height:64px!important;padding:12px 12px!important;box-sizing:border-box!important}
+.timeline .airport-segment-info>.travel-label{display:block!important;line-height:1.55!important;font-size:13px!important;font-weight:650!important}
+.timeline .airport-segment-info>.travel-duration{display:block!important;font-size:12px!important;color:#6b817a!important;line-height:1.5!important}
+.timeline .airport-segment-info>a{display:inline-block!important;line-height:1.5!important;margin-top:1px!important}
+.timeline .airport-track{display:flex!important;align-items:center!important;justify-content:center!important}
+.timeline .airport-track>.travel-icon,.timeline .airport-track>span{align-self:center!important;display:flex!important;align-items:center!important;justify-content:center!important;min-width:25px!important;min-height:25px!important;line-height:1!important;padding:3px!important;box-sizing:border-box!important;background:#f7f8f5!important;position:relative!important;z-index:3!important}
+.timeline .mini-leg-rail{display:flex!important;align-items:center!important;justify-content:center!important}
+.timeline .mini-leg-icon{display:flex!important;align-items:center!important;justify-content:center!important;min-width:25px!important;min-height:25px!important;line-height:1!important;padding:3px!important;box-sizing:border-box!important;background:#f7f8f5!important}
+.timeline .airport-journey>.airport-segment:last-child .airport-track:before{bottom:0!important}
+.timeline>.stay-node:last-child .airport-dot:before{bottom:auto!important;height:18px!important}
+.timeline>.stay-node:last-child:after{content:none!important}
+.timeline>.stay-node:last-child .airport-dot{overflow:hidden!important}
+.timeline>.stay-node:last-child .airport-dot:before{top:0!important;bottom:auto!important;height:20px!important}
+.timeline>.stay-node:last-child .airport-dot i{margin-top:13px!important}
+.timeline .stay-node .stay-node-place{align-self:start!important}
+@media(max-width:767px){.timeline .airport-segment-info{padding:10px 8px!important;gap:6px!important}.timeline .airport-segment-info>.travel-label{font-size:12px!important}.timeline .airport-segment-info>.travel-duration{font-size:11px!important}.timeline .airport-track>.travel-icon,.timeline .airport-track>span,.timeline .mini-leg-icon{min-width:22px!important;min-height:22px!important}}
 </style></head><body><header><small>JAPAN JOURNEY · 2026.12.06—12.10</small><h1>大阪・京都歷史散策</h1></header><main>
 <div class="flight"><article><small>✈ 去程 · 12/6（日）</small><b>台北 TPE 09:00 → 大阪 KIX 12:20</b><div>Thai Lion Air SL396 · 約 2 小時 20 分</div></article><article><small>✈ 回程 · 12/10（四）</small><b>大阪 KIX 20:55 → 台北 TPE 23:15</b><div>AirAsia AK177 · 約 3 小時 20 分</div></article></div>
 <div class="tabs"><button class="active" data-tab="d6"><span class="tab-full">12/6 梅田購物</span><span class="tab-short">12/6</span></button><button data-tab="d7"><span class="tab-full">12/7 二条城・祇園</span><span class="tab-short">12/7</span></button><button data-tab="d8"><span class="tab-full">12/8 東山古寺</span><span class="tab-short">12/8</span></button><button data-tab="d9"><span class="tab-full">12/9 清水・難波</span><span class="tab-short">12/9</span></button><button data-tab="d10"><span class="tab-full">12/10 回國</span><span class="tab-short">12/10</span></button><button data-tab="guide">京都導覽</button></div>
@@ -299,15 +317,15 @@ function compactOpeningHours(raw){
 }
 function airportTravelTimeline(){
  const node=(time,name,note)=>'<div class="airport-node"><div class="airport-time">'+time+'</div><div class="airport-dot"><i></i></div><div class="airport-place"><strong>'+name+'</strong>'+(note?'<small>'+note+'</small>':'')+'</div></div>';
- const segment=(icon,label,url,duration='')=>'<div class="airport-segment"><div></div><div class="airport-track"><span>'+icon+'</span></div><div class="airport-segment-info"><span>'+label+'</span>'+(url?'<a href="'+url+'" target="_blank" rel="noopener noreferrer">查看路線 ↗</a>':'')+'</div></div>';
+ const segment=(icon,label,url,duration='')=>'<div class="airport-segment"><div></div><div class="airport-track"><span class="travel-icon">'+icon+'</span></div><div class="airport-segment-info"><span class="travel-label">'+label+'</span>'+(duration?'<small class="travel-duration">'+duration+'</small>':'')+(url?'<a href="'+url+'" target="_blank" rel="noopener noreferrer">查看路線 ↗</a>':'')+'</div></div>';
  return '<div class="airport-journey">'+
  node('09:00','桃園國際機場','TPE · Thai Lion Air SL396 · 預定起飛')+
  segment('✈️','飛往関西国際空港（日本時間 12:20 抵達）','','飛行約 2 小時 20 分')+
  node('12:20','関西国際空港','KIX · 抵達、入境與通關')+
  segment('🚶','前往 JR 関西空港駅',directions('関西国際空港 第1ターミナル','関西空港駅','walking'),'步行約 5–10 分鐘（估計）')+
- node('約 14:10','関西空港駅','JR 関空快速乘車 · 時間暫估')+
+ node('待確認','関西空港駅','通關後搭車；依實際車次安排')+
  segment('🚆','JR 関空快速 → 大阪駅',directions('関西空港駅','大阪駅','transit'),'車程約 65–75 分鐘（估計）')+
- node('依車次','大阪駅','抵達後前往 LUCUA SOUTH 13 樓')+
+ node('待確認','大阪駅','JR 関空快速約 65–75 分鐘；接續步行至 LUCUA SOUTH 13 樓')+
  segment('🚶','步行前往 Pokémon Center',directions('大阪駅','ポケモンセンターオーサカ LUCUA SOUTH','walking'),'步行約 5–10 分鐘（估計）')+
  '</div>';
 }
@@ -320,7 +338,7 @@ function routeSegment(from,to,mode,label){
 function hotelEndpoint(day,last){
  const name=({6:'東横INN梅田中津2',7:'東横INN京都二条城南',8:'東横INN京都二条城南',9:'東横INN大阪なんば日本橋'})[day];
  if(!name)return '';
- const label=day===6?'晚餐後步行／市內交通至飯店':day===9?'抵達なんば後前往飯店':'返回飯店';
+ const label=day===6?'Alpen OSAKA → 飯店（晚餐後）':day===9?'抵達なんば後前往飯店':'返回飯店';
  const mode=day===9?'walking':'walking';
  const card=document.querySelector('#stay-'+day+' .stay-card');
  if(!card)return '';
