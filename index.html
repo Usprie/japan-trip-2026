@@ -242,6 +242,34 @@ ruby{ruby-position:over}ruby rt{font-size:.58em;font-weight:500;color:#75847c;le
 .timeline>.stay-node:last-child .airport-dot i{margin-top:13px!important}
 .timeline .stay-node .stay-node-place{align-self:start!important}
 @media(max-width:767px){.timeline .airport-segment-info{padding:10px 8px!important;gap:6px!important}.timeline .airport-segment-info>.travel-label{font-size:12px!important}.timeline .airport-segment-info>.travel-duration{font-size:11px!important}.timeline .airport-track>.travel-icon,.timeline .airport-track>span,.timeline .mini-leg-icon{min-width:22px!important;min-height:22px!important}}
+
+/* v52: single unified three-column timeline based on hand-drawn reference */
+.timeline{--trip-left:94px;--trip-track:24px;--trip-gap:12px;position:relative!important;padding:0!important;border:0!important;margin:16px 0!important}
+.timeline .trip-row{display:grid!important;grid-template-columns:var(--trip-left) var(--trip-track) minmax(0,1fr)!important;column-gap:var(--trip-gap)!important;align-items:stretch!important;margin:0!important;padding:0!important;position:relative!important}
+.timeline .trip-clock{grid-column:1;text-align:right;font-size:12px;font-weight:650;line-height:1.5;color:#486a62;padding:15px 0 0;overflow-wrap:normal;white-space:normal}
+.timeline .range-separator{display:block;color:#8b9d95;font-size:10px;line-height:1.1}
+.timeline .trip-axis{grid-column:2;display:flex;justify-content:center;align-items:flex-start;position:relative!important;min-height:100%;overflow:visible!important}
+.timeline .trip-axis:before{content:"";position:absolute!important;top:0!important;bottom:0!important;left:50%!important;transform:translateX(-50%)!important;width:2px!important;background:#86b2b9!important;border:0!important;display:block!important}
+.timeline .trip-dot{position:relative;z-index:2;width:13px;height:13px;border:3px solid #fff;border-radius:50%;background:#4d91a1;box-shadow:0 0 0 2px #87b1bc;margin-top:17px}
+.timeline .trip-mode{position:relative;z-index:2;display:flex;justify-content:center;align-items:center;width:27px;height:27px;margin-top:15px;background:#f7f8f5;font-size:16px;line-height:1}
+.timeline .trip-main{grid-column:3;min-width:0;padding:0 0 13px!important}
+.timeline .trip-place .trip-main{padding-bottom:12px!important}
+.timeline .trip-simple{background:#fff;border:1px solid #dfe9e3;border-radius:13px;padding:13px 16px;min-height:55px;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.timeline .trip-simple strong{font-size:14px;color:#28493d;line-height:1.5}
+.timeline .trip-simple small{font-size:11px;color:#7b8d83;line-height:1.6}
+.timeline .trip-travel .trip-main{padding:0 0 8px!important}
+.timeline .trip-travel-copy{padding:13px 10px 17px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;line-height:1.55}
+.timeline .trip-travel-copy strong{font-size:13px;color:#406e7c;font-weight:650}
+.timeline .trip-travel-copy small{font-size:12px;color:#72887e}
+.timeline .trip-travel-copy a{font-size:12px;color:#267e9a;text-decoration:none}
+.timeline .trip-row .compact-stop{display:block!important;min-height:0!important;padding:0!important;margin:0!important;background:none!important}
+.timeline .trip-row .compact-stop:before,.timeline .trip-row .compact-stop:after{display:none!important;content:none!important}
+.timeline .trip-row .compact-stop article{display:block!important;padding:0!important;margin:0!important;width:100%!important;background:none!important;box-shadow:none!important;border:0!important}
+.timeline .trip-row .stop-details{border-radius:13px!important}
+.timeline .trip-terminal .trip-axis:before{bottom:auto!important;height:24px!important}
+.timeline .trip-terminal .stay-card{width:100%!important;margin:0!important}
+.timeline .trip-terminal .trip-main{padding-bottom:0!important}
+@media(max-width:767px){.timeline{--trip-left:76px;--trip-track:18px;--trip-gap:8px}.timeline .trip-clock{font-size:11px;padding-top:14px}.timeline .trip-simple{padding:11px 12px}.timeline .trip-simple strong{font-size:13px}.timeline .trip-travel-copy{padding:12px 5px 16px}.timeline .trip-travel-copy strong{font-size:12px}.timeline .trip-travel-copy small,.timeline .trip-travel-copy a{font-size:11px}.timeline .trip-mode{font-size:14px;width:25px;height:25px}.timeline .trip-terminal .stay-card{padding:12px!important}}
 </style></head><body><header><small>JAPAN JOURNEY · 2026.12.06—12.10</small><h1>大阪・京都歷史散策</h1></header><main>
 <div class="flight"><article><small>✈ 去程 · 12/6（日）</small><b>台北 TPE 09:00 → 大阪 KIX 12:20</b><div>Thai Lion Air SL396 · 約 2 小時 20 分</div></article><article><small>✈ 回程 · 12/10（四）</small><b>大阪 KIX 20:55 → 台北 TPE 23:15</b><div>AirAsia AK177 · 約 3 小時 20 分</div></article></div>
 <div class="tabs"><button class="active" data-tab="d6"><span class="tab-full">12/6 梅田購物</span><span class="tab-short">12/6</span></button><button data-tab="d7"><span class="tab-full">12/7 二条城・祇園</span><span class="tab-short">12/7</span></button><button data-tab="d8"><span class="tab-full">12/8 東山古寺</span><span class="tab-short">12/8</span></button><button data-tab="d9"><span class="tab-full">12/9 清水・難波</span><span class="tab-short">12/9</span></button><button data-tab="d10"><span class="tab-full">12/10 回國</span><span class="tab-short">12/10</span></button><button data-tab="guide">京都導覽</button></div>
@@ -344,33 +372,84 @@ function hotelEndpoint(day,last){
  if(!card)return '';
  return routeSegment(last.map,name,mode,label)+'<div class="airport-node route-node stay-node"><div class="airport-time">住宿</div><div class="airport-dot"><i></i></div><div class="airport-place stay-node-place">'+card.outerHTML+'</div></div>';
 }
+function timelineTime(x){
+ const ok=t=>/^\d{2}:\d{2}$/.test(t||'');
+ return ok(x.time)&&ok(x.end)&&x.time!==x.end?x.time+'<span class="range-separator">–</span>'+x.end:(x.time||'');
+}
+function travelDuration(from,to,mode){
+ const q=from+' '+to;
+ if(q.includes('関西空港駅')&&q.includes('大阪駅'))return '車程約 65–75 分鐘（估計）';
+ if(q.includes('関西国際空港')&&q.includes('関西空港駅'))return '步行約 5–10 分鐘（估計）';
+ if(q.includes('大阪駅')&&q.includes('ポケモンセンター'))return '步行約 5–10 分鐘（估計）';
+ if(q.includes('ポケモンセンター')&&q.includes('Alpen'))return '步行約 5–10 分鐘（估計）';
+ if(q.includes('Alpen')&&q.includes('東横INN梅田中津'))return '約 15–25 分鐘（估計）';
+ if(q.includes('京都河原町')&&q.includes('なんば'))return '約 60–80 分鐘（估計）';
+ if(q.includes('東横INN梅田中津')&&q.includes('二条城'))return '約 60–90 分鐘（估計）';
+ if(q.includes('東横INN京都二条城南')&&q.includes('三十三間堂'))return '約 40–60 分鐘（估計）';
+ if(q.includes('東横INN京都二条城南')&&q.includes('法観寺'))return '約 25–45 分鐘（估計）';
+ return mode==='walking'?'步行時間請查看路線':'車程請查看路線';
+}
+function tripStop(time,title,subtitle,body='',extra=''){
+ return '<div class="trip-row trip-place '+extra+'"><div class="trip-clock">'+time+'</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main">'+(body||'<div class="trip-simple"><strong>'+title+'</strong>'+(subtitle?'<small>'+subtitle+'</small>':'')+'</div>')+'</div></div>';
+}
+function tripMove(from,to,mode,label,duration,link=true){
+ const icon=mode==='walking'?'🚶':mode==='driving'?'🚗':mode==='flight'?'✈️':mode==='bus'?'🚌':'🚆';
+ const url=link?directions(from,to,mode==='bus'?'transit':mode==='flight'?'transit':mode):'';
+ return '<div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode">'+icon+'</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>'+label+'</strong>'+(duration?'<small>'+duration+'</small>':'')+(url?'<a href="'+url+'" target="_blank" rel="noopener noreferrer">查看路線 ↗</a>':'')+'</div></div></div>';
+}
+function tripHotel(day,last){
+ const card=document.querySelector('#stay-'+day+' .stay-card');
+ if(!card)return '';
+ const hotel=({6:'東横INN梅田中津2',7:'東横INN京都二条城南',8:'東横INN京都二条城南',9:'東横INN大阪なんば日本橋'})[day];
+ const label=day===6?'晚餐後前往飯店':day===9?'抵達難波後前往飯店':'返回飯店';
+ return tripMove(last.map,hotel,'walking',label,travelDuration(last.map,hotel,'walking'))+
+ tripStop('住宿',hotel,'',card.outerHTML,'trip-terminal');
+}
 function render(){
  for(const day of [6,7,8,9,10]){
-  const entries=places.filter(x=>x.day===day&&!['arrival','kixumeda','dinner6','hotel7','hotel8','hotel9'].includes(x.id));
-  const initial=day===6?airportTravelTimeline():routeNode(startPoints[day],day===7?'早上搭飯店接駁至大阪駅':day===8?'從堀川三条搭市巴士':day===9?'早上退房，前往東山':'從飯店出發');
-  const rendered=entries.map((x,i)=>{
-   const prev=i===0?null:entries[i-1];
-   const origin=prev?prev.map:startPoints[day];
-   const mode=routeMode(day,x,origin);
-   const leg=[origin,x.map,mode];
-   const isTransport=transportEntries.has(x.id);
-   const showLeg=i>0&&x.id!=='flight10'&&(!isTransport||['osaka9','haruka10'].includes(x.id));
+  const entries=places.filter(x=>x.day===day&&!['arrival','kixumeda','dinner6','hotel7','hotel8','hotel9','kyoto7','bus8','osaka9','haruka10'].includes(x.id));
+  let html='';
+  if(day===6){
+   html+=tripStop('09:00','桃園國際機場','TPE · Thai Lion Air SL396 · 預定起飛');
+   html+=tripMove('桃園國際機場','関西国際空港','flight','飛往関西国際空港','日本時間 12:20 抵達',false);
+   html+=tripStop('12:20','関西国際空港','KIX · 抵達、入境與通關');
+   html+=tripMove('関西国際空港 第1ターミナル','関西空港駅','walking','前往 JR 関西空港駅','步行約 5–10 分鐘（估計）');
+   html+=tripStop('待確認','関西空港駅','依通關及實際車次搭乘');
+   html+=tripMove('関西空港駅','大阪駅','transit','JR 関空快速 → 大阪駅','車程約 65–75 分鐘（估計）');
+   html+=tripStop('待確認','大阪駅','抵達後前往 LUCUA SOUTH 13 樓');
+   html+=tripMove('大阪駅','ポケモンセンターオーサカ LUCUA SOUTH','walking','步行前往 Pokémon Center','步行約 5–10 分鐘（估計）');
+  }else{
+   const origin=startPoints[day];
+   html+=tripStop('出發',origin,day===7?'飯店接駁至大阪駅，再搭 JR 前往京都':day===8?'從堀川三条搭 9 號、轉 206 號巴士':day===9?'京都退房後前往東山':'大阪飯店出發');
+   if(day===7)html+=tripMove(origin,'元離宮二条城 京都','transit','飯店接駁 → JR → 二条城','車程與接駁班次待確認');
+   if(day===8)html+=tripMove('堀川三条','博物館三十三間堂前','bus','市巴士 9 號 → 京都駅 → 206 號','預留約 40–60 分鐘（估計）');
+   if(day===9)html+=tripMove(origin,'法観寺 京都','transit','京都飯店 → 法観寺','預留約 25–45 分鐘（估計）');
+   if(day===10&&entries.length)html+=tripMove(origin,entries[0].map,'walking','前往第一站',travelDuration(origin,entries[0].map,'walking'));
+  }
+  let previous=null;
+  for(const x of entries){
+   if(previous){
+    const mode=routeMode(day,x,previous.map);
+    const special=day===9&&x.id==='hotel9';
+    const label=mode==='walking'?'步行前往 '+x.name:mode==='transit'?'搭乘大眾運輸前往 '+x.name:'前往 '+x.name;
+    html+=tripMove(previous.map,x.map,mode,label,travelDuration(previous.map,x.map,mode));
+   }
    const history=deepHistory[x.id];
-   const isHistoric=!!(x.score||x.checkable);
+   const historic=!!(x.score||x.checkable);
    const historyHtml=history&&x.score?'<section class="expanded-history"><div class="expanded-section-label">歷史導覽</div><h4>'+history.heading+'</h4><p>'+history.context+'</p><div class="expanded-observe"><strong>現場怎麼看</strong><p>'+history.focus+'</p></div></section>':'';
    const details='<div class="expanded-content">'+
     (x.desc?'<div class="expanded-intro">'+x.desc+'</div>':'')+
     (x.hours?'<div class="expanded-hours"><span>營業／開放時間</span><strong>'+x.hours+'</strong></div>':'')+
     historyHtml+
-    (isHistoric&&x.look?'<div class="expanded-highlight"><span>值得看</span><p>'+x.look+'</p></div>':'')+
-    (isHistoric?'<div class="expanded-checkin"><button id="check-'+x.id+'" onclick="toggle(\''+x.id+'\')">○ 尚未參觀</button><div class="checktime" id="time-'+x.id+'"></div></div>':'')+
-    '</div>';
-   const content='<div class="stop compact-stop'+(isTransport?' compact-transport':'')+'"><div class="time">'+x.time+'</div><article><details class="stop-details"><summary><span class="stop-summary-copy"><span class="stop-title">'+x.name+'</span><span class="stop-summary-meta">'+compactOpeningHours(x.hours)+'</span></span><span class="stop-expand-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="stop-details-body">'+details+'</div></details></article></div>';
-   const connector=i===0?(day===6?'':routeSegment(startPoints[day],x.map,mode,transitLabel(x,mode))):(showLeg?legHtml(x,leg,prev):'');
-   return connector+content;
-  }).join('');
-  const tail=day<=9&&entries.length?hotelEndpoint(day,entries[entries.length-1]):'';
-  document.getElementById('list'+day).innerHTML=initial+rendered+tail;
+    (historic&&x.look?'<div class="expanded-highlight"><span>值得看</span><p>'+x.look+'</p></div>':'')+
+    (historic?'<div class="expanded-checkin"><button id="check-'+x.id+'" onclick="toggle(\''+x.id+'\')">○ 尚未參觀</button><div class="checktime" id="time-'+x.id+'"></div></div>':'')+'</div>';
+   const summary='<span class="stop-summary-copy"><span class="stop-title">'+x.name+'</span>'+(compactOpeningHours(x.hours)?'<span class="stop-summary-meta">'+compactOpeningHours(x.hours)+'</span>':'')+'</span><span class="stop-expand-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>';
+   const body='<div class="stop compact-stop"><article><details class="stop-details"><summary>'+summary+'</summary><div class="stop-details-body">'+details+'</div></details></article></div>';
+   html+=tripStop(timelineTime(x),x.name,'',body);
+   previous=x;
+  }
+  if(day<=9&&previous)html+=tripHotel(day,previous);
+  document.getElementById('list'+day).innerHTML=html;
  }
 }
 const STORE_KEY='kansai2026visits_v10';
