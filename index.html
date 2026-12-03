@@ -182,6 +182,24 @@ ruby{ruby-position:over}ruby rt{font-size:.58em;font-weight:500;color:#75847c;le
 .timeline .compact-stop .expanded-checkin button.done{background:#d9eee1;border-color:#8bb99c}
 .timeline .compact-stop .expanded-checkin .checktime{font-size:11px;color:#71867a}
 @media(max-width:767px){.timeline .compact-stop .stop-details>summary{padding:12px 12px!important;min-height:61px!important;gap:8px!important}.timeline .compact-stop .stop-title{font-size:14px!important}.timeline .compact-stop .stop-expand-indicator{width:28px;height:28px;flex-basis:28px}.timeline .compact-stop .expanded-content{padding:16px 14px 18px!important}.timeline .compact-stop .expanded-intro,.timeline .compact-stop .expanded-history>p{font-size:13px;line-height:1.9}.timeline .compact-stop .expanded-history h4{font-size:16px!important}}
+
+/* Departure-day airport transfer: separate actual place nodes from transit connectors */
+.airport-journey{margin:0 0 10px;--airport-rail:#8aadb6}
+.airport-node,.airport-segment{display:grid;grid-template-columns:64px 18px minmax(0,1fr);gap:9px;align-items:stretch;position:relative}
+.airport-node{min-height:55px}
+.airport-time{padding-top:11px;text-align:right;font-size:12px;font-weight:700;color:#3e675d;white-space:nowrap}
+.airport-dot,.airport-track{display:flex;justify-content:center;position:relative}
+.airport-dot:before,.airport-track:before{content:"";position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);border-left:2px solid var(--airport-rail)}
+.airport-dot i{position:relative;z-index:1;display:block;width:12px;height:12px;margin-top:13px;border:3px solid white;border-radius:50%;background:#4e93a3;box-shadow:0 0 0 2px #8ab3bd}
+.airport-place{align-self:start;min-width:0;background:#fff;border:1px solid #dfe9e4;border-radius:12px;padding:10px 14px;margin-bottom:9px}
+.airport-place strong{display:block;font-size:14px;line-height:1.5;color:#294b3c}
+.airport-place small{display:block;margin-top:3px;font-size:11px;line-height:1.6;color:#7b8b81}
+.airport-segment{min-height:42px}
+.airport-track:before{border-left-style:dashed}
+.airport-track>span{position:relative;z-index:1;align-self:start;background:#f7f8f5;padding:2px 0;font-size:14px}
+.airport-segment-info{display:flex;flex-wrap:wrap;gap:5px 12px;align-content:start;padding:5px 0 9px;font-size:12px;color:#54798b}
+.airport-segment-info a{color:#267e9a;text-decoration:none;font-size:12px;white-space:nowrap}
+@media(max-width:767px){.airport-node,.airport-segment{grid-template-columns:48px 14px minmax(0,1fr);gap:7px}.airport-time{font-size:10px}.airport-place{padding:10px}.airport-place strong{font-size:13px}.airport-segment-info,.airport-segment-info a{font-size:11px}}
 </style></head><body><header><small>JAPAN JOURNEY · 2026.12.06—12.10</small><h1>大阪・京都歷史散策</h1></header><main>
 <div class="flight"><article><small>✈ 去程 · 12/6（日）</small><b>台北 TPE 09:00 → 大阪 KIX 12:20</b><div>Thai Lion Air SL396 · 約 2 小時 20 分</div></article><article><small>✈ 回程 · 12/10（四）</small><b>大阪 KIX 20:55 → 台北 TPE 23:15</b><div>AirAsia AK177 · 約 3 小時 20 分</div></article></div>
 <div class="tabs"><button class="active" data-tab="d6"><span class="tab-full">12/6 梅田購物</span><span class="tab-short">12/6</span></button><button data-tab="d7"><span class="tab-full">12/7 二条城・祇園</span><span class="tab-short">12/7</span></button><button data-tab="d8"><span class="tab-full">12/8 東山古寺</span><span class="tab-short">12/8</span></button><button data-tab="d9"><span class="tab-full">12/9 清水・難波</span><span class="tab-short">12/9</span></button><button data-tab="d10"><span class="tab-full">12/10 回國</span><span class="tab-short">12/10</span></button><button data-tab="guide">京都導覽</button></div>
@@ -240,10 +258,24 @@ function compactOpeningHours(raw){
  const match=primary.match(/(\d{1,2}:\d{2})\s*[–—~-]\s*(\d{1,2}:\d{2})/);
  return match?'營業時間 '+match[1]+' - '+match[2]:'';
 }
+function airportTravelTimeline(){
+ const node=(time,name,note)=>'<div class="airport-node"><div class="airport-time">'+time+'</div><div class="airport-dot"><i></i></div><div class="airport-place"><strong>'+name+'</strong>'+(note?'<small>'+note+'</small>':'')+'</div></div>';
+ const segment=(icon,label,url)=>'<div class="airport-segment"><div></div><div class="airport-track"><span>'+icon+'</span></div><div class="airport-segment-info"><span>'+label+'</span>'+(url?'<a href="'+url+'" target="_blank" rel="noopener noreferrer">查看路線 ↗</a>':'')+'</div></div>';
+ return '<div class="airport-journey">'+
+ node('09:00','桃園國際機場','TPE · Thai Lion Air SL396 · 預定起飛')+
+ segment('✈️','飛往関西国際空港（日本時間 12:20 抵達）','')+
+ node('12:20','関西国際空港','KIX · 抵達、入境與通關')+
+ segment('🚶','前往 JR 関西空港駅',directions('関西国際空港 第1ターミナル','関西空港駅','walking'))+
+ node('約 14:10','関西空港駅','JR 関空快速乘車 · 時間暫估')+
+ segment('🚆','JR 関空快速 → 大阪駅',directions('関西空港駅','大阪駅','transit'))+
+ node('依車次','大阪駅','抵達後前往 LUCUA SOUTH 13 樓')+
+ segment('🚶','步行前往 Pokémon Center',directions('大阪駅','ポケモンセンターオーサカ LUCUA SOUTH','walking'))+
+ '</div>';
+}
 function render(){
  for(const day of [6,7,8,9,10]){
-  const entries=places.filter(x=>x.day===day&&!['dinner6','hotel7','hotel8','hotel9'].includes(x.id));
-  document.getElementById('list'+day).innerHTML=entries.map((x,i)=>{
+  const entries=places.filter(x=>x.day===day&&!['arrival','kixumeda','dinner6','hotel7','hotel8','hotel9'].includes(x.id));
+  document.getElementById('list'+day).innerHTML=(day===6?airportTravelTimeline():'')+entries.map((x,i)=>{
    const prev=i===0?null:entries[i-1];
    const origin=prev?prev.map:startPoints[day];
    const mode=routeMode(day,x,origin);
