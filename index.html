@@ -149,6 +149,39 @@ ruby{ruby-position:over}ruby rt{font-size:.58em;font-weight:500;color:#75847c;le
 .timeline .mini-leg-body>span{font-weight:600}
 .timeline .mini-leg-icon{font-size:13px!important;background:#f7f8f5!important}
 @media(max-width:767px){.stay-card{width:calc(100% - 69px);margin-left:69px;padding:14px 12px;gap:10px}.stay-card .stay-symbol{width:29px;height:29px;flex-basis:29px;font-size:17px}.stay-card strong{font-size:15px}.stay-card p{font-size:12px}}
+
+/* v47: polished single-tap itinerary accordions and restored editorial detail layout */
+.timeline .compact-stop .stop-details{background:#fff!important;border:1px solid #dde7e1!important;border-radius:15px!important;box-shadow:0 2px 10px rgba(29,57,44,.035)!important;overflow:hidden!important;transition:border-color .2s,box-shadow .2s!important}
+.timeline .compact-stop .stop-details[open]{border-color:#b9d0c2!important;box-shadow:0 7px 23px rgba(28,61,44,.09)!important}
+.timeline .compact-stop .stop-details>summary{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;min-height:66px!important;padding:13px 16px!important;list-style:none!important;outline-offset:3px}
+.timeline .compact-stop .stop-details>summary::after{content:none!important;display:none!important}
+.timeline .compact-stop .stop-details>summary::-webkit-details-marker{display:none!important}
+.timeline .compact-stop .stop-details>summary:focus-visible{outline:2px solid #398b7c}
+.timeline .compact-stop .stop-summary-copy{display:block;flex:1;min-width:0}
+.timeline .compact-stop .stop-title{font-size:15px!important;line-height:1.5!important;letter-spacing:.005em!important;color:#263f35!important;font-weight:750!important}
+.timeline .compact-stop .stop-summary-meta{font-size:11px!important;line-height:1.6!important;color:#7c8d84!important;margin-top:5px!important}
+.timeline .compact-stop .stop-expand-indicator{display:flex;align-items:center;justify-content:center;flex:0 0 30px;width:30px;height:30px;border-radius:9px;background:#eef5f0;color:#537c69;transition:transform .2s,background .2s}
+.timeline .compact-stop .stop-details[open] .stop-expand-indicator{transform:rotate(180deg);background:#dcebe2;color:#315e4b}
+.timeline .compact-stop .stop-details-body{padding:0!important;border-top:1px solid #e8eee9!important;background:#fff!important;color:#40584b!important}
+.timeline .compact-stop .expanded-content{padding:19px 20px 20px!important}
+.timeline .compact-stop .expanded-intro{font-size:14px;line-height:1.95;color:#3e5348;margin:0 0 16px}
+.timeline .compact-stop .expanded-hours{display:flex;flex-direction:column;gap:4px;padding:11px 14px;margin:0 0 18px;background:#f4f7f4;border-radius:10px;border:1px solid #e7ede7}
+.timeline .compact-stop .expanded-hours span,.timeline .compact-stop .expanded-section-label{font-size:11px;font-weight:750;letter-spacing:.055em;color:#66836f}
+.timeline .compact-stop .expanded-hours strong{font-size:13px;line-height:1.7;font-weight:650;color:#315847}
+.timeline .compact-stop .expanded-history{margin-top:16px}
+.timeline .compact-stop .expanded-history h4{font-size:17px!important;line-height:1.5;color:#294c3d;margin:7px 0 12px!important}
+.timeline .compact-stop .expanded-history>p{font-size:14px;line-height:2;letter-spacing:.01em;color:#435a4e;margin:0 0 16px!important}
+.timeline .compact-stop .expanded-observe{background:#f1f6f2;border-left:3px solid #82a994;border-radius:0 10px 10px 0;padding:13px 15px;margin:17px 0}
+.timeline .compact-stop .expanded-observe strong{font-size:12px;color:#3d7258}
+.timeline .compact-stop .expanded-observe p{font-size:13px;line-height:1.9;margin:6px 0 0!important}
+.timeline .compact-stop .expanded-highlight{border-top:1px solid #e8eee9;margin-top:18px;padding-top:15px}
+.timeline .compact-stop .expanded-highlight span{display:inline-block;font-size:11px;font-weight:750;color:#8d6b3e;letter-spacing:.05em;margin-bottom:5px}
+.timeline .compact-stop .expanded-highlight p{font-size:13px;line-height:1.85;margin:0!important}
+.timeline .compact-stop .expanded-checkin{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:20px;padding-top:15px;border-top:1px solid #e8eee9}
+.timeline .compact-stop .expanded-checkin button{cursor:pointer;border:1px solid #a8c8b5;border-radius:9px;background:#eff6f0;color:#315f47;padding:9px 14px;font:600 12px/1.4 inherit}
+.timeline .compact-stop .expanded-checkin button.done{background:#d9eee1;border-color:#8bb99c}
+.timeline .compact-stop .expanded-checkin .checktime{font-size:11px;color:#71867a}
+@media(max-width:767px){.timeline .compact-stop .stop-details>summary{padding:12px 12px!important;min-height:61px!important;gap:8px!important}.timeline .compact-stop .stop-title{font-size:14px!important}.timeline .compact-stop .stop-expand-indicator{width:28px;height:28px;flex-basis:28px}.timeline .compact-stop .expanded-content{padding:16px 14px 18px!important}.timeline .compact-stop .expanded-intro,.timeline .compact-stop .expanded-history>p{font-size:13px;line-height:1.9}.timeline .compact-stop .expanded-history h4{font-size:16px!important}}
 </style></head><body><header><small>JAPAN JOURNEY · 2026.12.06—12.10</small><h1>大阪・京都歷史散策</h1></header><main>
 <div class="flight"><article><small>✈ 去程 · 12/6（日）</small><b>台北 TPE 09:00 → 大阪 KIX 12:20</b><div>Thai Lion Air SL396 · 約 2 小時 20 分</div></article><article><small>✈ 回程 · 12/10（四）</small><b>大阪 KIX 20:55 → 台北 TPE 23:15</b><div>AirAsia AK177 · 約 3 小時 20 分</div></article></div>
 <div class="tabs"><button class="active" data-tab="d6"><span class="tab-full">12/6 梅田購物</span><span class="tab-short">12/6</span></button><button data-tab="d7"><span class="tab-full">12/7 二条城・祇園</span><span class="tab-short">12/7</span></button><button data-tab="d8"><span class="tab-full">12/8 東山古寺</span><span class="tab-short">12/8</span></button><button data-tab="d9"><span class="tab-full">12/9 清水・難波</span><span class="tab-short">12/9</span></button><button data-tab="d10"><span class="tab-full">12/10 回國</span><span class="tab-short">12/10</span></button><button data-tab="guide">京都導覽</button></div>
@@ -211,12 +244,16 @@ function render(){
    const isTransport=transportEntries.has(x.id);
    const showLeg=i>0&&x.id!=='flight10'&&(!isTransport||['osaka9','haruka10'].includes(x.id));
    const history=deepHistory[x.id];
-   const details=(x.desc?'<p class="detail-description">'+x.desc+'</p>':'')+
-    (x.hours?'<p class="detail-hours"><b>營業／開放時間：</b>'+x.hours+'</p>':'')+
-    (history&&x.score?'<div class="detail-history"><h4>'+history.heading+'</h4><p>'+history.context+'</p><p><b>現場怎麼看：</b>'+history.focus+'</p></div>':'')+
-    (x.score&&x.look?'<p class="detail-look"><b>值得看：</b>'+x.look+'</p>':'')+
-    ((x.score||x.checkable)?'<div class="actions"><button id="check-'+x.id+'" onclick="toggle(\''+x.id+'\')">○ 尚未參觀</button><div class="checktime" id="time-'+x.id+'"></div></div>':'');
-   const content='<div class="stop compact-stop'+(isTransport?' compact-transport':'')+'"><div class="time">'+x.time+'</div><article><details class="stop-details"><summary><span class="stop-title">'+x.name+'</span><span class="stop-summary-meta">'+x.era+(x.hours?' · '+x.hours:'')+'</span></summary><div class="stop-details-body">'+details+'</div></details></article></div>';
+   const isHistoric=!!(x.score||x.checkable);
+   const historyHtml=history&&x.score?'<section class="expanded-history"><div class="expanded-section-label">歷史導覽</div><h4>'+history.heading+'</h4><p>'+history.context+'</p><div class="expanded-observe"><strong>現場怎麼看</strong><p>'+history.focus+'</p></div></section>':'';
+   const details='<div class="expanded-content">'+
+    (x.desc?'<div class="expanded-intro">'+x.desc+'</div>':'')+
+    (x.hours?'<div class="expanded-hours"><span>營業／開放時間</span><strong>'+x.hours+'</strong></div>':'')+
+    historyHtml+
+    (isHistoric&&x.look?'<div class="expanded-highlight"><span>值得看</span><p>'+x.look+'</p></div>':'')+
+    (isHistoric?'<div class="expanded-checkin"><button id="check-'+x.id+'" onclick="toggle(\''+x.id+'\')">○ 尚未參觀</button><div class="checktime" id="time-'+x.id+'"></div></div>':'')+
+    '</div>';
+   const content='<div class="stop compact-stop'+(isTransport?' compact-transport':'')+'"><div class="time">'+x.time+'</div><article><details class="stop-details"><summary><span class="stop-summary-copy"><span class="stop-title">'+x.name+'</span><span class="stop-summary-meta">'+x.era+(x.hours?' · '+x.hours:'')+'</span></span><span class="stop-expand-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="stop-details-body">'+details+'</div></details></article></div>';
    return (i===0?firstLegHtml(day):'')+(showLeg?legHtml(x,leg,prev):'')+content;
   }).join('');
  }
