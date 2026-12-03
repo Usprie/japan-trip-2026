@@ -91,10 +91,10 @@ ruby{ruby-position:over}ruby rt{font-size:.58em;font-weight:500;color:#75847c;le
 .timeline .compact-stop:after{content:"";grid-column:2;grid-row:1;width:9px;height:9px;margin:15px 0 0 4px;background:#4d9bc0;border:2px solid #fff;border-radius:50%;z-index:1;box-shadow:0 0 0 1px #6da8c2}
 .timeline .compact-stop article{grid-column:3;grid-row:1;min-width:0;padding:0;background:none;border:0;box-shadow:none}
 .timeline .compact-stop .stop-details{background:#fff;border:1px solid #e3eae5;border-radius:10px;overflow:hidden}
-.timeline .compact-stop .stop-details>summary{cursor:pointer;list-style:none;position:relative;padding:11px 32px 11px 13px;min-height:44px}
-.timeline .compact-stop .stop-details>summary::-webkit-details-marker{display:none}
-.timeline .compact-stop .stop-details>summary:after{content:"⌄";position:absolute;right:12px;top:13px;font-size:16px;color:#729184}
-.timeline .compact-stop .stop-details[open]>summary:after{transform:rotate(180deg)}
+.timeline .compact-stop .stop-details>.stop-toggle{cursor:pointer;list-style:none;position:relative;padding:11px 32px 11px 13px;min-height:44px}
+.timeline .compact-stop .stop-details>.stop-toggle::-webkit-details-marker{display:none}
+.timeline .compact-stop .stop-details>.stop-toggle:after{content:"⌄";position:absolute;right:12px;top:13px;font-size:16px;color:#729184}
+.timeline .compact-stop .stop-details.is-open>summary:after{transform:rotate(180deg)}
 .timeline .compact-stop .stop-title{display:block;font-weight:700;font-size:14px;line-height:1.5;color:#263e34;overflow-wrap:anywhere}
 .timeline .compact-stop .stop-summary-meta{display:block;font-size:11px;line-height:1.5;color:#778a7f;margin-top:3px}
 .timeline .compact-stop .stop-details-body{border-top:1px solid #e8ede9;padding:12px 14px;font-size:13px;line-height:1.85;color:#45584d}
@@ -109,7 +109,7 @@ ruby{ruby-position:over}ruby rt{font-size:.58em;font-weight:500;color:#75847c;le
 .timeline .mini-leg-body{min-width:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;padding:9px 0 8px;font-size:12px;color:#49718a}
 .timeline .mini-leg-body a{font-size:11px;white-space:nowrap;color:#267ca3;text-decoration:none}
 .timeline .compact-transport .stop-details{background:#f7faf9}
-@media(max-width:767px){.timeline .compact-stop,.timeline .mini-leg{grid-template-columns:54px 15px minmax(0,1fr);gap:6px}.timeline .compact-stop:before{left:61px}.timeline .compact-stop .time{font-size:12px;padding-top:12px}.timeline .compact-stop:after{margin-left:2px}.timeline .compact-stop .stop-details>summary{padding:10px 26px 10px 11px}.timeline .compact-stop .stop-title{font-size:13px}.timeline .compact-stop .stop-summary-meta{font-size:10px}.timeline .mini-leg-times{font-size:9px}.timeline .mini-leg-body{font-size:11px;gap:2px 7px}.timeline .mini-leg-body a{font-size:11px}}
+@media(max-width:767px){.timeline .compact-stop,.timeline .mini-leg{grid-template-columns:54px 15px minmax(0,1fr);gap:6px}.timeline .compact-stop:before{left:61px}.timeline .compact-stop .time{font-size:12px;padding-top:12px}.timeline .compact-stop:after{margin-left:2px}.timeline .compact-stop .stop-details>.stop-toggle{padding:10px 26px 10px 11px}.timeline .compact-stop .stop-title{font-size:13px}.timeline .compact-stop .stop-summary-meta{font-size:10px}.timeline .mini-leg-times{font-size:9px}.timeline .mini-leg-body{font-size:11px;gap:2px 7px}.timeline .mini-leg-body a{font-size:11px}}
 
 /* v45: reset legacy timeline positioning and establish one clear rail */
 .timeline{border-left:0!important;margin:16px 0 12px!important;padding:0!important;position:relative;--trip-rail:#77a6ae}
@@ -119,7 +119,7 @@ ruby{ruby-position:over}ruby rt{font-size:.58em;font-weight:500;color:#75847c;le
 .timeline .compact-stop .time{position:static!important;left:auto!important;top:auto!important;grid-column:1!important;grid-row:1!important;width:auto!important;display:block!important;text-align:right!important;font-size:13px!important;line-height:20px!important;padding:10px 0 0!important;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#47665f!important;font-weight:700!important}
 .timeline .compact-stop article{grid-column:3!important;grid-row:1!important;padding:0!important;margin:0!important;min-width:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 .timeline .compact-stop .stop-details{border:1px solid #e1e9e4!important;background:#fff!important;border-radius:10px!important}
-.timeline .compact-stop .stop-details>summary{min-height:0!important;padding:10px 29px 10px 12px!important}
+.timeline .compact-stop .stop-details>.stop-toggle{min-height:0!important;padding:10px 29px 10px 12px!important}
 .timeline .compact-stop .stop-title{font-size:14px!important;line-height:1.45!important}
 .timeline .compact-stop .stop-summary-meta{font-size:11px!important;margin-top:3px!important}
 .timeline .mini-leg{min-height:32px!important;padding-bottom:8px!important}
@@ -135,7 +135,7 @@ ruby{ruby-position:over}ruby rt{font-size:.58em;font-weight:500;color:#75847c;le
 .hotel-final b{font-size:17px!important;line-height:1.55!important;color:#24483b!important}
 .hotel-final>div{font-size:13px!important;line-height:1.8!important;color:#536f60!important;margin-top:7px!important}
 .hotel-final:before{content:"今日住宿 · 最後一站";display:block;font-size:11px;font-weight:750;letter-spacing:.05em;color:#60816e;margin-bottom:6px}
-@media(max-width:767px){.timeline .compact-stop,.timeline .mini-leg{grid-template-columns:48px 14px minmax(0,1fr)!important;gap:7px!important}.timeline .compact-stop .time{font-size:12px!important}.timeline .compact-stop .stop-title{font-size:13px!important}.timeline .compact-stop .stop-details>summary{padding:10px 25px 10px 10px!important}.timeline .mini-leg-times{font-size:9px!important;letter-spacing:-.04em!important}.timeline .mini-leg-body span,.timeline .mini-leg-body a{font-size:11px!important}.hotel-final{margin-left:69px!important;padding:15px 14px!important}.hotel-final b{font-size:15px!important}}
+@media(max-width:767px){.timeline .compact-stop,.timeline .mini-leg{grid-template-columns:48px 14px minmax(0,1fr)!important;gap:7px!important}.timeline .compact-stop .time{font-size:12px!important}.timeline .compact-stop .stop-title{font-size:13px!important}.timeline .compact-stop .stop-details>.stop-toggle{padding:10px 25px 10px 10px!important}.timeline .mini-leg-times{font-size:9px!important;letter-spacing:-.04em!important}.timeline .mini-leg-body span,.timeline .mini-leg-body a{font-size:11px!important}.hotel-final{margin-left:69px!important;padding:15px 14px!important}.hotel-final b{font-size:15px!important}}
 
 /* Clean accommodation cards: no inherited .hotel hidden text or vertical pseudo labels */
 .stay-card{box-sizing:border-box;display:flex;align-items:flex-start;gap:14px;width:calc(100% - 91px);margin:12px 0 20px 91px;padding:19px 20px;background:#edf5f1;border:1px solid #d7e7dd;border-radius:14px;color:#264c3e}
@@ -152,16 +152,16 @@ ruby{ruby-position:over}ruby rt{font-size:.58em;font-weight:500;color:#75847c;le
 
 /* v47: polished single-tap itinerary accordions and restored editorial detail layout */
 .timeline .compact-stop .stop-details{background:#fff!important;border:1px solid #dde7e1!important;border-radius:15px!important;box-shadow:0 2px 10px rgba(29,57,44,.035)!important;overflow:hidden!important;transition:border-color .2s,box-shadow .2s!important}
-.timeline .compact-stop .stop-details[open]{border-color:#b9d0c2!important;box-shadow:0 7px 23px rgba(28,61,44,.09)!important}
-.timeline .compact-stop .stop-details>summary{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;min-height:66px!important;padding:13px 16px!important;list-style:none!important;outline-offset:3px}
-.timeline .compact-stop .stop-details>summary::after{content:none!important;display:none!important}
-.timeline .compact-stop .stop-details>summary::-webkit-details-marker{display:none!important}
-.timeline .compact-stop .stop-details>summary:focus-visible{outline:2px solid #398b7c}
+.timeline .compact-stop .stop-details.is-open{border-color:#b9d0c2!important;box-shadow:0 7px 23px rgba(28,61,44,.09)!important}
+.timeline .compact-stop .stop-details>.stop-toggle{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;min-height:66px!important;padding:13px 16px!important;list-style:none!important;outline-offset:3px}
+.timeline .compact-stop .stop-details>.stop-toggle::after{content:none!important;display:none!important}
+.timeline .compact-stop .stop-details>.stop-toggle::-webkit-details-marker{display:none!important}
+.timeline .compact-stop .stop-details>.stop-toggle:focus-visible{outline:2px solid #398b7c}
 .timeline .compact-stop .stop-summary-copy{display:block;flex:1;min-width:0}
 .timeline .compact-stop .stop-title{font-size:15px!important;line-height:1.5!important;letter-spacing:.005em!important;color:#263f35!important;font-weight:750!important}
 .timeline .compact-stop .stop-summary-meta{font-size:11px!important;line-height:1.6!important;color:#7c8d84!important;margin-top:5px!important}
 .timeline .compact-stop .stop-expand-indicator{display:flex;align-items:center;justify-content:center;flex:0 0 30px;width:30px;height:30px;border-radius:9px;background:#eef5f0;color:#537c69;transition:transform .2s,background .2s}
-.timeline .compact-stop .stop-details[open] .stop-expand-indicator{transform:rotate(180deg);background:#dcebe2;color:#315e4b}
+.timeline .compact-stop .stop-details.is-open .stop-expand-indicator{transform:rotate(180deg);background:#dcebe2;color:#315e4b}
 .timeline .compact-stop .stop-details-body{padding:0!important;border-top:1px solid #e8eee9!important;background:#fff!important;color:#40584b!important}
 .timeline .compact-stop .expanded-content{padding:19px 20px 20px!important}
 .timeline .compact-stop .expanded-intro{font-size:14px;line-height:1.95;color:#3e5348;margin:0 0 16px}
@@ -181,7 +181,7 @@ ruby{ruby-position:over}ruby rt{font-size:.58em;font-weight:500;color:#75847c;le
 .timeline .compact-stop .expanded-checkin button{cursor:pointer;border:1px solid #a8c8b5;border-radius:9px;background:#eff6f0;color:#315f47;padding:9px 14px;font:600 12px/1.4 inherit}
 .timeline .compact-stop .expanded-checkin button.done{background:#d9eee1;border-color:#8bb99c}
 .timeline .compact-stop .expanded-checkin .checktime{font-size:11px;color:#71867a}
-@media(max-width:767px){.timeline .compact-stop .stop-details>summary{padding:12px 12px!important;min-height:61px!important;gap:8px!important}.timeline .compact-stop .stop-title{font-size:14px!important}.timeline .compact-stop .stop-expand-indicator{width:28px;height:28px;flex-basis:28px}.timeline .compact-stop .expanded-content{padding:16px 14px 18px!important}.timeline .compact-stop .expanded-intro,.timeline .compact-stop .expanded-history>p{font-size:13px;line-height:1.9}.timeline .compact-stop .expanded-history h4{font-size:16px!important}}
+@media(max-width:767px){.timeline .compact-stop .stop-details>.stop-toggle{padding:12px 12px!important;min-height:61px!important;gap:8px!important}.timeline .compact-stop .stop-title{font-size:14px!important}.timeline .compact-stop .stop-expand-indicator{width:28px;height:28px;flex-basis:28px}.timeline .compact-stop .expanded-content{padding:16px 14px 18px!important}.timeline .compact-stop .expanded-intro,.timeline .compact-stop .expanded-history>p{font-size:13px;line-height:1.9}.timeline .compact-stop .expanded-history h4{font-size:16px!important}}
 
 /* Departure-day airport transfer: separate actual place nodes from transit connectors */
 .airport-journey{margin:0 0 10px;--airport-rail:#8aadb6}
@@ -318,7 +318,7 @@ ruby{ruby-position:over}ruby rt{font-size:.58em;font-weight:500;color:#75847c;le
 @media(max-width:767px){
  .timeline{--trip-left:49px!important;--trip-track:18px!important;--trip-gap:7px!important}
  .timeline .trip-clock{font-size:11px!important;white-space:nowrap!important}
- .timeline .trip-row .stop-details>summary,.timeline .stop-static .stop-static-card{padding-left:12px!important;padding-right:12px!important}
+ .timeline .trip-row .stop-details>.stop-toggle,.timeline .stop-static .stop-static-card{padding-left:12px!important;padding-right:12px!important}
  .timeline .trip-travel-copy{padding-left:9px!important;padding-right:5px!important}
  .timeline .trip-row .stop-details-body{overflow-wrap:anywhere}
 }
@@ -327,12 +327,24 @@ ruby{ruby-position:over}ruby rt{font-size:.58em;font-weight:500;color:#75847c;le
 }
 
 /* v67: prevent Safari from retaining expanded accordion layout after collapse */
-.timeline .compact-stop .stop-details:not([open]) > .stop-details-body{display:none!important}
-.timeline .compact-stop .stop-details[open] > .stop-details-body{display:block!important}
+.timeline .compact-stop .stop-details:not(.is-open) > .stop-details-body{display:none!important}
+.timeline .compact-stop .stop-details.is-open > .stop-details-body{display:block!important}
 .timeline .trip-row,.timeline .trip-main,.timeline .compact-stop,.timeline .compact-stop article{min-height:0!important}
 .timeline .trip-row{height:auto!important}
 .day-summary:has(strong:empty) span:empty{display:none!important}
 .day-summary:has(strong:empty){display:none!important}
+
+/* v68: Safari-safe controlled accordion: no native details layout or stale grid height. */
+.timeline .compact-stop .stop-details>.stop-toggle{
+ display:flex!important;width:100%!important;box-sizing:border-box!important;
+ border:0!important;border-radius:inherit!important;background:transparent!important;
+ color:inherit!important;text-align:left!important;font:inherit!important;
+ cursor:pointer!important;-webkit-appearance:none!important;appearance:none!important;
+}
+.timeline .compact-stop .stop-details>.stop-details-body[hidden],
+.timeline .compact-stop .stop-details:not(.is-open)>.stop-details-body{display:none!important}
+.timeline .compact-stop .stop-details.is-open>.stop-details-body:not([hidden]){display:block!important}
+.timeline .compact-stop .stop-details{height:auto!important;min-height:0!important}
 </style></head><body><header><small>JAPAN JOURNEY · 2026.12.06—12.10</small><h1>大阪・京都歷史散策</h1></header><main>
 <div class="flight"><article><small>✈ 去程 · 12/6（日）</small><b>台北 TPE 09:00 → 大阪 KIX 12:20</b><div>Thai Lion Air SL396 · 約 2 小時 20 分</div></article><article><small>✈ 回程 · 12/10（四）</small><b>大阪 KIX 20:55 → 台北 TPE 23:15</b><div>AirAsia AK177 · 約 3 小時 20 分</div></article></div>
 <div class="tabs"><button class="active" data-tab="d6"><span class="tab-full">12/6 梅田購物</span><span class="tab-short">12/6</span></button><button data-tab="d7"><span class="tab-full">12/7 二条城・祇園</span><span class="tab-short">12/7</span></button><button data-tab="d8"><span class="tab-full">12/8 東山古寺</span><span class="tab-short">12/8</span></button><button data-tab="d9"><span class="tab-full">12/9 清水・難波</span><span class="tab-short">12/9</span></button><button data-tab="d10"><span class="tab-full">12/10 回國</span><span class="tab-short">12/10</span></button><button data-tab="guide">京都導覽</button></div>
@@ -516,7 +528,7 @@ function render(){
    const summary='<span class="stop-summary-copy"><span class="stop-title">'+x.name+'</span>'+(x.desc?'<span class="stop-summary-description">'+x.desc+'</span>':'')+(compactOpeningHours(x.hours)?'<span class="stop-summary-meta">'+compactOpeningHours(x.hours)+'</span>':'')+'</span><span class="stop-expand-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>';
    const hasDetails=Boolean((x.hours&&!compactOpeningHours(x.hours))||(history&&x.score)||(historic&&x.look)||historic);
    const staticSummary=summary.replace('<span class="stop-expand-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>','');
-   const body=hasDetails?'<div class="stop compact-stop"><article><details class="stop-details"><summary>'+summary+'</summary><div class="stop-details-body">'+details+'</div></details></article></div>':'<div class="stop compact-stop stop-static"><article><div class="stop-static-card">'+staticSummary+'</div></article></div>';
+   const body=hasDetails?'<div class="stop compact-stop"><article><div class="stop-details"><button type="button" class="stop-toggle" aria-expanded="false">'+summary+'</button><div class="stop-details-body" hidden>'+details+'</div></div></article></div>':'<div class="stop compact-stop stop-static"><article><div class="stop-static-card">'+staticSummary+'</div></article></div>';
    html+=tripStop(clockText(x.scheduledStart)+'<span class="range-separator">–</span>'+clockText(x.scheduledEnd),x.name,'',body);
    previous=x;
   }
@@ -644,6 +656,16 @@ function localizeJapaneseLabels(){
  }}
 }
 
+document.addEventListener('click',event=>{
+ const button=event.target.closest('.timeline .stop-toggle');
+ if(!button)return;
+ const card=button.closest('.stop-details'),body=card?.querySelector('.stop-details-body');
+ if(!card||!body)return;
+ const expand=button.getAttribute('aria-expanded')!=='true';
+ button.setAttribute('aria-expanded',String(expand));
+ body.hidden=!expand;
+ card.classList.toggle('is-open',expand);
+});
 localizeJapaneseLabels();
 function showTab(id){updateDayStatus();document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));window.scrollTo({top:0,behavior:'instant'});}document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 
