@@ -277,15 +277,27 @@ ruby{ruby-position:over}ruby rt{font-size:.58em;font-weight:500;color:#75847c;le
 /* v56: first stop starts at its dot, with no rail extending above it */
 .timeline>.trip-row:first-child .trip-axis:before{top:24px!important}
 .timeline>.trip-row:first-child .trip-dot{margin-top:17px}
+
+/* v57: hotel information, quieter details, larger transport pictograms */
+.timeline .trip-mode{width:32px!important;height:32px!important;font-size:20px!important;margin-top:10px!important}
+.timeline .trip-travel-copy{padding:15px 12px 19px!important;gap:8px!important}
+.timeline .merged-observe{margin-top:18px!important}
+.timeline .merged-observe p+p{margin-top:10px!important;padding-top:10px;border-top:1px solid #dce9df}
+.timeline .stay-info>strong{display:block!important;font-size:19px!important;line-height:1.5!important;margin:0 0 8px!important}
+.timeline .stay-info>p{font-size:12px!important;color:#607b6d!important;line-height:1.7!important}
+.timeline .stay-info .hotel-hours{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0;font-size:12px;color:#5a7a69}
+.timeline .stay-info .hotel-hours span{background:#e7f2eb;border-radius:6px;padding:5px 8px}
+.dayhead p{display:none!important}
+@media(max-width:767px){.timeline .trip-mode{width:29px!important;height:29px!important;font-size:18px!important}.timeline .trip-travel-copy{padding:12px 7px 18px!important}}
 </style></head><body><header><small>JAPAN JOURNEY · 2026.12.06—12.10</small><h1>大阪・京都歷史散策</h1></header><main>
 <div class="flight"><article><small>✈ 去程 · 12/6（日）</small><b>台北 TPE 09:00 → 大阪 KIX 12:20</b><div>Thai Lion Air SL396 · 約 2 小時 20 分</div></article><article><small>✈ 回程 · 12/10（四）</small><b>大阪 KIX 20:55 → 台北 TPE 23:15</b><div>AirAsia AK177 · 約 3 小時 20 分</div></article></div>
 <div class="tabs"><button class="active" data-tab="d6"><span class="tab-full">12/6 梅田購物</span><span class="tab-short">12/6</span></button><button data-tab="d7"><span class="tab-full">12/7 二条城・祇園</span><span class="tab-short">12/7</span></button><button data-tab="d8"><span class="tab-full">12/8 東山古寺</span><span class="tab-short">12/8</span></button><button data-tab="d9"><span class="tab-full">12/9 清水・難波</span><span class="tab-short">12/9</span></button><button data-tab="d10"><span class="tab-full">12/10 回國</span><span class="tab-short">12/10</span></button><button data-tab="guide">京都導覽</button></div>
 <div class="toolbar" aria-label="旅行工具"><div class="tools"><button class="tool-icon" onclick="window.print()" aria-label="列印或另存 PDF" title="列印／另存 PDF" data-tooltip="列印／另存 PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 15h12v6H6zM18 12h.01"/></svg></button><button class="tool-icon" onclick="exportVisits()" aria-label="匯出打卡 CSV" title="匯出打卡 CSV" data-tooltip="匯出打卡 CSV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg></button><button class="tool-icon" onclick="copyVisits()" aria-label="複製打卡紀錄" title="複製打卡紀錄給 ChatGPT" data-tooltip="複製紀錄給 ChatGPT"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button><button class="tool-icon danger-icon" onclick="resetChecks()" aria-label="清除打卡紀錄" title="清除打卡紀錄" data-tooltip="清除打卡紀錄"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 15H6L5 6m5 4v7m4-7v7"/></svg></button></div><span class="muted" id="progressText"></span></div><div class="progress"><div id="progressBar"></div></div>
-<section class="panel active" id="d6"><div class="dayhead"><div><h2>12/6（日）｜抵達大阪・梅田購物</h2><p>ポケモンセンターオーサカ、Alpen OSAKA，晚上入住梅田中津。</p></div></div><div class="day-summary"><strong id="next-6">行程準備中</strong><span id="done-6"></span></div><div class="weather-day" id="weather-day-6" aria-label="12/6 上午及下午天氣"><div class="weather-loading">🌤 上午／下午天氣預報載入中…</div></div><div class="timeline" id="list6"></div><div id="stay-6" class="stay-slot"><div class="stay-card"><div class="stay-symbol">🏨</div><div class="stay-info"><span class="stay-kicker">住宿資訊</span><strong>東横INN梅田中津2</strong><p>梅田晚餐後入住 · 15:00 起可辦理入住</p><a href="https://www.google.com/maps/search/?api=1&query=%E6%9D%B1%E6%A8%AAINN%E6%A2%85%E7%94%B0%E4%B8%AD%E6%B4%A52" target="_blank" rel="noopener noreferrer">飯店地圖 ↗</a></div></div></div><details class="day-map-details" id="map-wrap-6"><summary>查看當日地圖</summary><div class="map" id="map6"><div class="map-placeholder">載入地圖中…</div></div></details></section>
-<section class="panel" id="d7"><div class="dayhead"><div><h2>12/7（一）｜二条城・祇園</h2><p>二条城、本能寺址、八坂神社本殿、安井金比羅宮與八大力尊社。</p></div></div><div class="day-summary"><strong id="next-7">行程準備中</strong><span id="done-7"></span></div><div class="weather-day" id="weather-day-7" aria-label="12/7 上午及下午天氣"><div class="weather-loading">🌤 上午／下午天氣預報載入中…</div></div><div class="timeline" id="list7"></div><div id="stay-7" class="stay-slot"><div class="stay-card"><div class="stay-symbol">🏨</div><div class="stay-info"><span class="stay-kicker">當日最後一站 · 住宿</span><strong>東横INN京都二条城南（暫定）</strong><p>15:00 起入住 · 京都住宿暫定，依訂房確認</p><a href="https://www.google.com/maps/search/?api=1&query=%E6%9D%B1%E6%A8%AAINN%E4%BA%AC%E9%83%BD%E4%BA%8C%E6%9D%A1%E5%9F%8E%E5%8D%97" target="_blank" rel="noopener noreferrer">飯店地圖 ↗</a></div></div></div><details class="day-map-details" id="map-wrap-7"><summary>查看當日地圖</summary><div class="map" id="map7"><div class="map-placeholder">載入地圖中…</div></div></details></section>
-<section class="panel" id="d8"><div class="dayhead"><div><h2>12/8（二）｜三十三間堂・六波羅・建仁寺</h2><p>從堀川三条搭 9 號、轉 206 號市巴士；參觀三十三間堂、六波羅、建仁寺與興雲庵。</p></div></div><div class="day-summary"><strong id="next-8">行程準備中</strong><span id="done-8"></span></div><div class="weather-day" id="weather-day-8" aria-label="12/8 上午及下午天氣"><div class="weather-loading">🌤 上午／下午天氣預報載入中…</div></div><div class="timeline" id="list8"></div><div id="stay-8" class="stay-slot"><div class="stay-card"><div class="stay-symbol">🏨</div><div class="stay-info"><span class="stay-kicker">當日最後一站 · 住宿</span><strong>東横INN京都二条城南（暫定・續住）</strong><p>京都續住第二晚 · 飯店依訂房確認</p><a href="https://www.google.com/maps/search/?api=1&query=%E6%9D%B1%E6%A8%AAINN%E4%BA%AC%E9%83%BD%E4%BA%8C%E6%9D%A1%E5%9F%8E%E5%8D%97" target="_blank" rel="noopener noreferrer">飯店地圖 ↗</a></div></div></div><details class="day-map-details" id="map-wrap-8"><summary>查看當日地圖</summary><div class="map" id="map8"><div class="map-placeholder">載入地圖中…</div></div></details></section>
-<section class="panel" id="d9"><div class="dayhead"><div><h2>12/9（三）｜清水寺・二三年坂・回難波</h2><p>法観寺、経書堂、清水寺與産寧坂、二寧坂；雨大可調整先逛街後參拜。</p></div></div><div class="day-summary"><strong id="next-9">行程準備中</strong><span id="done-9"></span></div><div class="weather-day" id="weather-day-9" aria-label="12/9 上午及下午天氣"><div class="weather-loading">🌤 上午／下午天氣預報載入中…</div></div><div class="timeline" id="list9"></div><div id="stay-9" class="stay-slot"><div class="stay-card"><div class="stay-symbol">🏨</div><div class="stay-info"><span class="stay-kicker">當日最後一站 · 住宿</span><strong>東横INN大阪なんば日本橋</strong><p>京都河原町搭阪急至大阪梅田，轉御堂筋線到なんば · 15:00 起可入住</p><a href="https://www.google.com/maps/search/?api=1&query=%E6%9D%B1%E6%A8%AAINN%E5%A4%A7%E9%98%AA%E3%81%AA%E3%82%93%E3%81%B0%E6%97%A5%E6%9C%AC%E6%A9%8B" target="_blank" rel="noopener noreferrer">飯店地圖 ↗</a></div></div></div><details class="day-map-details" id="map-wrap-9"><summary>查看當日地圖</summary><div class="map" id="map9"><div class="map-placeholder">載入地圖中…</div></div></details></section>
-<section class="panel" id="d10"><div class="dayhead"><div><h2>12/10（四）｜大阪購物・關西機場返台</h2><p>逛日本橋、なんば與心斎橋，下午前往関西空港搭機返台。</p></div></div><div class="day-summary"><strong id="next-10">行程準備中</strong><span id="done-10"></span></div><div class="weather-day" id="weather-day-10" aria-label="12/10 上午及下午天氣"><div class="weather-loading">🌤 上午／下午天氣預報載入中…</div></div></div><div class="hotel"><b>🏨 12/9 住宿：東横INN大阪なんば日本橋</b><div>12/10 退房後可詢問飯店是否能寄放行李；傍晚取行李再去南海難波站。</div></div><div class="timeline" id="list10"></div><details class="day-map-details" id="map-wrap-10"><summary>查看當日地圖</summary><div class="map" id="map10"><div class="map-placeholder">載入地圖中…</div></div></details></section>
+<section class="panel active" id="d6"><div class="dayhead"><div><h2>12/6（日）｜抵達大阪・梅田購物</h2></div></div><div class="day-summary"><strong id="next-6">行程準備中</strong><span id="done-6"></span></div><div class="weather-day" id="weather-day-6" aria-label="12/6 上午及下午天氣"><div class="weather-loading">🌤 上午／下午天氣預報載入中…</div></div><div class="timeline" id="list6"></div><div id="stay-6" class="stay-slot"><div class="stay-card"><div class="stay-symbol">🏨</div><div class="stay-info"><strong>東横INN梅田中津2</strong><div class="hotel-hours"><span>入住 15:00 起</span><span>退房 10:00 前</span></div><p>梅田晚餐後入住 · 15:00 起可辦理入住</p><a href="https://www.google.com/maps/search/?api=1&query=%E6%9D%B1%E6%A8%AAINN%E6%A2%85%E7%94%B0%E4%B8%AD%E6%B4%A52" target="_blank" rel="noopener noreferrer">飯店地圖 ↗</a></div></div></div></section>
+<section class="panel" id="d7"><div class="dayhead"><div><h2>12/7（一）｜二条城・祇園</h2></div></div><div class="day-summary"><strong id="next-7">行程準備中</strong><span id="done-7"></span></div><div class="weather-day" id="weather-day-7" aria-label="12/7 上午及下午天氣"><div class="weather-loading">🌤 上午／下午天氣預報載入中…</div></div><div class="timeline" id="list7"></div><div id="stay-7" class="stay-slot"><div class="stay-card"><div class="stay-symbol">🏨</div><div class="stay-info"><strong>東横INN京都二条城南</strong><div class="hotel-hours"><span>入住 15:00 起</span><span>退房 10:00 前</span></div><p>15:00 起可入住</p><a href="https://www.google.com/maps/search/?api=1&query=%E6%9D%B1%E6%A8%AAINN%E4%BA%AC%E9%83%BD%E4%BA%8C%E6%9D%A1%E5%9F%8E%E5%8D%97" target="_blank" rel="noopener noreferrer">飯店地圖 ↗</a></div></div></div></section>
+<section class="panel" id="d8"><div class="dayhead"><div><h2>12/8（二）｜三十三間堂・六波羅・建仁寺</h2></div></div><div class="day-summary"><strong id="next-8">行程準備中</strong><span id="done-8"></span></div><div class="weather-day" id="weather-day-8" aria-label="12/8 上午及下午天氣"><div class="weather-loading">🌤 上午／下午天氣預報載入中…</div></div><div class="timeline" id="list8"></div><div id="stay-8" class="stay-slot"><div class="stay-card"><div class="stay-symbol">🏨</div><div class="stay-info"><strong>ホテル京都三条大橋</strong><div class="hotel-hours"><span>入住／退房時間：請以訂房資訊為準</span></div><p>入住時間請以訂房確認為準</p><a href="https://www.google.com/maps/search/?api=1&query=%E3%83%9B%E3%83%86%E3%83%AB%E4%BA%AC%E9%83%BD%E4%B8%89%E6%9D%A1%E5%A4%A7%E6%A9%8B" target="_blank" rel="noopener noreferrer">飯店地圖 ↗</a></div></div></div></section>
+<section class="panel" id="d9"><div class="dayhead"><div><h2>12/9（三）｜清水寺・二三年坂・回難波</h2></div></div><div class="day-summary"><strong id="next-9">行程準備中</strong><span id="done-9"></span></div><div class="weather-day" id="weather-day-9" aria-label="12/9 上午及下午天氣"><div class="weather-loading">🌤 上午／下午天氣預報載入中…</div></div><div class="timeline" id="list9"></div><div id="stay-9" class="stay-slot"><div class="stay-card"><div class="stay-symbol">🏨</div><div class="stay-info"><strong>東横INN大阪なんば日本橋</strong><div class="hotel-hours"><span>入住 15:00 起</span><span>退房 10:00 前</span></div><p>京都河原町搭阪急至大阪梅田，轉御堂筋線到なんば · 15:00 起可入住</p><a href="https://www.google.com/maps/search/?api=1&query=%E6%9D%B1%E6%A8%AAINN%E5%A4%A7%E9%98%AA%E3%81%AA%E3%82%93%E3%81%B0%E6%97%A5%E6%9C%AC%E6%A9%8B" target="_blank" rel="noopener noreferrer">飯店地圖 ↗</a></div></div></div></section>
+<section class="panel" id="d10"><div class="dayhead"><div><h2>12/10（四）｜大阪購物・關西機場返台</h2></div></div><div class="day-summary"><strong id="next-10">行程準備中</strong><span id="done-10"></span></div><div class="weather-day" id="weather-day-10" aria-label="12/10 上午及下午天氣"><div class="weather-loading">🌤 上午／下午天氣預報載入中…</div></div></div><div class="hotel"><b>🏨 12/9 住宿：東横INN大阪なんば日本橋</b><div>12/10 退房後可詢問飯店是否能寄放行李；傍晚取行李再去南海難波站。</div></div><div class="timeline" id="list10"></div></section>
 <section class="panel" id="guide"><div class="guide-heading"><span class="guide-eyebrow">PLACES & STORIES</span><h2>京都地點深度導覽</h2><p>以京都的寺社、戰國遺址與傳統街區為主題，從政治、宗教、建築與城市生活的角度深入閱讀。</p></div><div class="guide" id="ratings"></div></section>
 
 </main><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
@@ -297,7 +309,7 @@ function maps(q){return 'https://www.google.com/maps/search/?api=1&query='+encod
 function directions(from,to,mode='transit'){
   return 'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(from)+'&destination='+encodeURIComponent(to)+'&travelmode='+mode;
 }
-const startPoints={6:'関西国際空港',7:'東横INN梅田中津2',8:'東横INN京都二条城南',9:'東横INN京都二条城南',10:'東横INN大阪なんば日本橋'};
+const startPoints={6:'関西国際空港',7:'東横INN梅田中津2',8:'ホテル京都三条大橋',9:'ホテル京都三条大橋',10:'東横INN大阪なんば日本橋'};
 function routeMode(day,x,prev){return x.id==='flight10'?'transit':(['kixumeda','kyoto7','bus8','osaka9','haruka10'].includes(x.id)?'transit':'walking')}
 /* Compact itinerary transport segments, no duplicate transit activity cards. */
 const transportEntries=new Set(places.filter(x=>x.transport).map(x=>x.id));
@@ -443,7 +455,7 @@ function tripHotel(day,last){
  const card=document.querySelector('#stay-'+day+' .stay-card');
  if(!card)return '';
  const hotel=({6:'東横INN梅田中津2',7:'東横INN京都二条城南',8:'東横INN京都二条城南',9:'東横INN大阪なんば日本橋'})[day];
- const label=day===6?'梅田晚餐後前往飯店':day===9?'京都河原町 → 阪急大阪梅田 → 御堂筋線なんば → 飯店':'返回飯店';
+ const label=day===6?'梅田晚餐後前往飯店':day===9?'京都河原町 → 阪急大阪梅田 → 御堂筋線なんば → 飯店':'前往飯店';
  const mode=day===9?'transit':'walking';
  const duration=day===9?'車程約 60–80 分鐘（估計）':mode==='walking'?'步行預留 '+walkingBlock(legUpperMinutes(last.map,hotel,'walking'))+' 分鐘':travelDuration(last.map,hotel,mode);
  return tripMove(day===6?'大阪 梅田':last.map,hotel,mode,label,duration)+
@@ -460,13 +472,13 @@ function render(){
    html+=tripMove('関西国際空港 第1ターミナル','関西空港駅','walking','前往 JR 関西空港駅','步行預留 15 分鐘');
    html+=tripStop('14:15','関西空港駅','14:00 離開航廈，步行預留 15 分鐘；暫定搭乘 14:17 列車');
    html+=tripMove('関西空港駅','大阪駅','transit','JR 関空快速（暫定 14:17 發 → 15:28 抵達）','車程約 71 分鐘 · 車次以 12/6 當日公告為準');
-   html+=tripStop('15:28（列車）','大阪駅','列車暫定到站時間；後續行程進位至 15 分鐘刻度');
+   html+=tripStop('15:28','大阪駅','JR 関空快速暫定抵達');
    html+=tripMove('大阪駅','ポケモンセンターオーサカ LUCUA SOUTH','walking','步行前往 Pokémon Center','步行預留 15 分鐘');
   }else{
    const origin=startPoints[day];
-   html+=tripStop(day===7?'08:00':day===8?'08:00':day===9?'09:00':'09:30',origin,day===7?'飯店接駁至大阪駅，再搭 JR 前往京都':day===8?'從堀川三条搭 9 號、轉 206 號巴士':day===9?'京都退房後前往東山':'大阪飯店出發');
-   if(day===7)html+=tripMove(origin,'元離宮二条城 京都','transit','飯店接駁 → JR → 二条城','車程與接駁班次待確認');
-   if(day===8)html+=tripMove('堀川三条','博物館三十三間堂前','bus','市巴士 9 號 → 京都駅 → 206 號','預留約 40–60 分鐘（估計）');
+   html+=tripStop(day===7?'08:00':day===8?'08:00':day===9?'09:00':'09:30',origin,day===7?'步行至大阪駅，再搭 JR 前往京都':day===8?'步行至堀川三条，搭 9 號轉 206 號巴士':day===9?'京都退房後前往東山':'大阪飯店出發');
+   if(day===7)html+=tripMove(origin,'元離宮二条城 京都','transit','步行至大阪駅 → JR 新快速 → 京都 → 二条城','JR 新快速約 29 分鐘；轉乘時間另計');
+   if(day===8)html+=tripMove('堀川三条','博物館三十三間堂前','bus','堀川三条 8:01／8:09／8:14（9 號）→ 京都駅轉 206 號','轉乘及車程預留約 40–60 分鐘；官方平日時刻表');
    if(day===9)html+=tripMove(origin,'法観寺 京都','transit','京都飯店 → 法観寺','預留約 25–45 分鐘（估計）');
    if(day===10&&entries.length)html+=tripMove(origin,entries[0].map,'walking','前往第一站',travelDuration(origin,entries[0].map,'walking'));
   }
@@ -480,12 +492,12 @@ function render(){
    }
    const history=deepHistory[x.id];
    const historic=!!(x.score||x.checkable);
-   const historyHtml=history&&x.score?'<section class="expanded-history"><div class="expanded-section-label">歷史導覽</div><h4>'+history.heading+'</h4><p>'+history.context+'</p><div class="expanded-observe"><strong>現場怎麼看</strong><p>'+history.focus+'</p></div></section>':'';
+   const historyHtml=history&&x.score?'<section class="expanded-history"><div class="expanded-section-label">歷史導覽</div><h4>'+history.heading+'</h4><p>'+history.context+'</p></section>':'';
    const details='<div class="expanded-content">'+
     (x.desc?'<div class="expanded-intro">'+x.desc+'</div>':'')+
-    (x.hours?'<div class="expanded-hours"><span>營業／開放時間</span><strong>'+x.hours+'</strong></div>':'')+
+    (x.hours&&!compactOpeningHours(x.hours)?'<div class="expanded-hours"><span>參觀資訊</span><strong>'+x.hours+'</strong></div>':'')+
     historyHtml+
-    (historic&&x.look?'<div class="expanded-highlight"><span>值得看</span><p>'+x.look+'</p></div>':'')+
+    (historic&&(x.look||(history&&x.score))?'<div class="expanded-observe merged-observe"><strong>參觀重點</strong>'+(history&&x.score?'<p>'+history.focus+'</p>':'')+(x.look?'<p>'+x.look+'</p>':'')+'</div>':'')+
     (historic?'<div class="expanded-checkin"><button id="check-'+x.id+'" onclick="toggle(\''+x.id+'\')">○ 尚未參觀</button><div class="checktime" id="time-'+x.id+'"></div></div>':'')+'</div>';
    const summary='<span class="stop-summary-copy"><span class="stop-title">'+x.name+'</span>'+(compactOpeningHours(x.hours)?'<span class="stop-summary-meta">'+compactOpeningHours(x.hours)+'</span>':'')+'</span><span class="stop-expand-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>';
    const body='<div class="stop compact-stop"><article><details class="stop-details"><summary>'+summary+'</summary><div class="stop-details-body">'+details+'</div></details></article></div>';
@@ -497,7 +509,7 @@ function render(){
    html+=tripMove(previous.map,'大阪 梅田','walking','前往梅田晚餐','步行預留 15 分鐘');
    html+=tripStop(clockText(dinnerStart)+'<span class="range-separator">–</span>'+clockText(dinnerStart+90),'梅田晚餐','用餐預留 90 分鐘');
   }
-  if(day===10){html+=tripMove('なんば駅','関西国際空港','transit','南海なんば → 関西空港','車程約 40–55 分鐘（估計）');html+=tripStop('20:55','関西国際空港','AirAsia AK177 · 預定起飛');}
+  if(day===10){html+=tripMove('なんば駅','関西国際空港','transit','南海なんば → 関西空港','南海空港急行約 45 分鐘；依實際班次');html+=tripStop('20:55','関西国際空港','AirAsia AK177 · 預定起飛');html+=tripMove('関西国際空港','桃園國際機場','flight','飛往桃園國際機場','抵達時間以機票為準',false);html+=tripStop('抵達','桃園國際機場','TPE · 行程終點','','trip-terminal');}
   if(day<=9&&previous)html+=tripHotel(day,previous);
   document.getElementById('list'+day).innerHTML=html;
  }
