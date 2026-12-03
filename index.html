@@ -298,7 +298,6 @@ ruby{ruby-position:over}ruby rt{font-size:.58em;font-weight:500;color:#75847c;le
 .timeline .trip-clock .range-separator{display:block!important;align-self:center!important;width:auto!important;margin:3px auto!important;text-align:center!important;font-size:12px!important;line-height:1!important}
 
 /* v63: preview beneath title, keep expanded historical layout */
-.timeline .compact-stop .stop-summary-description{display:block!important;font-size:12px!important;line-height:1.65!important;color:#71857a!important;font-weight:400!important;letter-spacing:0!important;margin:5px 0 0!important;overflow-wrap:anywhere!important}
 .timeline .compact-stop .stop-summary-meta{margin-top:7px!important}
 .timeline .compact-stop .expanded-history{margin-top:4px!important}
 .timeline .compact-stop .expanded-history h4{margin-top:0!important}
@@ -326,12 +325,9 @@ ruby{ruby-position:over}ruby rt{font-size:.58em;font-weight:500;color:#75847c;le
  .timeline{--trip-left:45px!important;--trip-track:16px!important;--trip-gap:6px!important}
 }
 
-/* v67: prevent Safari from retaining expanded accordion layout after collapse */
-.timeline .compact-stop .stop-details:not(.is-open) > .stop-details-body{display:none!important}
-.timeline .compact-stop .stop-details.is-open > .stop-details-body{display:block!important}
+/* Keep timeline rows content-sized and hide empty daily status. */
 .timeline .trip-row,.timeline .trip-main,.timeline .compact-stop,.timeline .compact-stop article{min-height:0!important}
 .timeline .trip-row{height:auto!important}
-.day-summary:has(strong:empty) span:empty{display:none!important}
 .day-summary:has(strong:empty){display:none!important}
 
 /* v68: Safari-safe controlled accordion: no native details layout or stale grid height. */
