@@ -341,6 +341,7 @@ ruby{ruby-position:over}ruby rt{font-size:.58em;font-weight:500;color:#75847c;le
 .timeline .compact-stop .stop-details:not(.is-open)>.stop-details-body{display:none!important}
 .timeline .compact-stop .stop-details.is-open>.stop-details-body:not([hidden]){display:block!important}
 .timeline .compact-stop .stop-details{height:auto!important;min-height:0!important}
+@media(max-width:767px){.panel[id^="d"]{touch-action:pan-y pinch-zoom}}
 </style></head><body><header><small>JAPAN JOURNEY · 2026.12.06—12.10</small><h1>大阪・京都歷史散策</h1></header><main>
 <div class="flight"><article><small>✈ 去程 · 12/6（日）</small><b>台北 TPE 09:00 → 大阪 KIX 12:20</b><div>Thai Lion Air SL396 · 約 2 小時 20 分</div></article><article><small>✈ 回程 · 12/10（四）</small><b>大阪 KIX 20:55 → 台北 TPE 23:15</b><div>AirAsia AK177 · 約 3 小時 20 分</div></article></div>
 <div class="tabs"><button class="active" data-tab="d6"><span class="tab-full">12/6 梅田購物</span><span class="tab-short">12/6</span></button><button data-tab="d7"><span class="tab-full">12/7 二条城・祇園</span><span class="tab-short">12/7</span></button><button data-tab="d8"><span class="tab-full">12/8 東山古寺</span><span class="tab-short">12/8</span></button><button data-tab="d9"><span class="tab-full">12/9 清水・難波</span><span class="tab-short">12/9</span></button><button data-tab="d10"><span class="tab-full">12/10 回國</span><span class="tab-short">12/10</span></button><button data-tab="guide">京都導覽</button></div>
@@ -664,5 +665,36 @@ document.addEventListener('click',event=>{
 });
 localizeJapaneseLabels();
 function showTab(id){updateDayStatus();document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));window.scrollTo({top:0,behavior:'instant'});}document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+/* Horizontal day navigation; leave vertical scrolling and interactive controls alone. */
+(()=>{
+ const days=['d6','d7','d8','d9','d10'];
+ let start=null;
+ document.addEventListener('touchstart',e=>{
+  start=null;
+  if(!matchMedia('(max-width: 767px)').matches||e.touches.length!==1)return;
+  const panel=e.target.closest('.panel.active');
+  if(!panel||!days.includes(panel.id)||e.target.closest('button,a,input,select,textarea,[contenteditable]'))return;
+  const t=e.touches[0];
+  if(t.clientX<24||t.clientX>innerWidth-24)return;
+  start={x:t.clientX,y:t.clientY,id:panel.id};
+ },{passive:true});
+ document.addEventListener('touchmove',e=>{
+  if(!start)return;
+  if(e.touches.length!==1){start=null;return}
+  const t=e.touches[0],dx=Math.abs(t.clientX-start.x),dy=Math.abs(t.clientY-start.y);
+  if(dy>18&&dy>dx)start=null;
+ },{passive:true});
+ document.addEventListener('touchcancel',()=>{start=null},{passive:true});
+ document.addEventListener('touchend',e=>{
+  const origin=start;start=null;
+  if(!origin||e.touches.length||!e.changedTouches.length)return;
+  const t=e.changedTouches[0],dx=t.clientX-origin.x,dy=t.clientY-origin.y;
+  if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.7)return;
+  if(!document.getElementById(origin.id)?.classList.contains('active'))return;
+  const next=days[days.indexOf(origin.id)+(dx<0?1:-1)];
+  if(next)showTab(next);
+ },{passive:true});
+})();
+
 
 </script></body></html>
