@@ -390,14 +390,14 @@ function legUpperMinutes(from,to,mode){
  return mode==='walking'?15:mode==='transit'||mode==='bus'?45:30;
 }
 function scheduledVisits(day,entries){
- const base=day===6?15*60:day===7?9*60+45:day===8?9*60:day===9?10*60:10*60;
+ const base=day===6?15*60+38:day===7?9*60+45:day===8?9*60:day===9?10*60:10*60;
  let prevEnd=null,prev=null;
  return entries.map((x,i)=>{
   const target=clockMinutes(x.time);
   const mode=prev?routeMode(day,x,prev.map):'walking';
   const transit=prev?legUpperMinutes(prev.map,x.map,mode):0;
   const earliest=prevEnd===null?base:prevEnd+transit;
-  const start=prevEnd===null?(target===null?base:target):Math.max(earliest,target===null?earliest:target);
+  const start=prevEnd===null?(day===6?Math.max(base,target===null?base:target):(target===null?base:target)):Math.max(earliest,target===null?earliest:target);
   const end=start+visitLength(x);
   prev=x;prevEnd=end;
   return {...x,scheduledStart:start,scheduledEnd:end,scheduledLeg:transit};
@@ -432,10 +432,10 @@ function tripHotel(day,last){
  const card=document.querySelector('#stay-'+day+' .stay-card');
  if(!card)return '';
  const hotel=({6:'東横INN梅田中津2',7:'東横INN京都二条城南',8:'東横INN京都二条城南',9:'東横INN大阪なんば日本橋'})[day];
- const label=day===6?'晚餐後前往飯店':day===9?'京都河原町 → 阪急大阪梅田 → 御堂筋線なんば → 飯店':'返回飯店';
+ const label=day===6?'梅田晚餐後前往飯店':day===9?'京都河原町 → 阪急大阪梅田 → 御堂筋線なんば → 飯店':'返回飯店';
  const mode=day===9?'transit':'walking';
  const duration=day===9?'車程約 60–80 分鐘（估計）':travelDuration(last.map,hotel,mode);
- return tripMove(last.map,hotel,mode,label,duration)+
+ return tripMove(day===6?'大阪 梅田':last.map,hotel,mode,label,duration)+
  tripStop('住宿',hotel,'',card.outerHTML,'trip-terminal');
 }
 function render(){
@@ -445,11 +445,11 @@ function render(){
   if(day===6){
    html+=tripStop('09:00','桃園國際機場','TPE · Thai Lion Air SL396 · 預定起飛');
    html+=tripMove('桃園國際機場','関西国際空港','flight','飛往関西国際空港','日本時間 12:20 抵達',false);
-   html+=tripStop('12:20<span class="range-separator">–</span>13:50 約','関西国際空港','KIX · 抵達、入境與通關（預留約 90 分鐘）');
+   html+=tripStop('12:20<span class="range-separator">–</span>14:00','関西国際空港','KIX · 入境與通關；暫定 14:00 離開航廈');
    html+=tripMove('関西国際空港 第1ターミナル','関西空港駅','walking','前往 JR 関西空港駅','步行約 5–10 分鐘（估計）');
-   html+=tripStop('14:00 約','関西空港駅','12:20 抵達後預留約 90 分鐘入境，再步行約 10 分鐘；實際車次待確認');
-   html+=tripMove('関西空港駅','大阪駅','transit','JR 関空快速 → 大阪駅','車程約 65–75 分鐘（估計）');
-   html+=tripStop('15:15 約','大阪駅','以 14:00 搭車、車程約 75 分鐘估算；實際車次待確認');
+   html+=tripStop('14:10<span class="range-separator">–</span>14:17','関西空港駅','14:00 離開航廈，步行約 10 分鐘；預計候車 7 分鐘');
+   html+=tripMove('関西空港駅','大阪駅','transit','JR 関空快速（暫定 14:17 發 → 15:28 抵達）','車程約 71 分鐘 · 車次以 12/6 當日公告為準');
+   html+=tripStop('15:28','大阪駅','依參考時刻表推估到站時間');
    html+=tripMove('大阪駅','ポケモンセンターオーサカ LUCUA SOUTH','walking','步行前往 Pokémon Center','步行約 5–10 分鐘（估計）');
   }else{
    const origin=startPoints[day];
@@ -480,6 +480,11 @@ function render(){
    const body='<div class="stop compact-stop"><article><details class="stop-details"><summary>'+summary+'</summary><div class="stop-details-body">'+details+'</div></details></article></div>';
    html+=tripStop(clockText(x.scheduledStart)+'<span class="range-separator">–</span>'+clockText(x.scheduledEnd),x.name,'',body);
    previous=x;
+  }
+  if(day===6&&previous){
+   const dinnerStart=previous.scheduledEnd+15;
+   html+=tripMove(previous.map,'大阪 梅田','walking','前往梅田晚餐','步行約 10–15 分鐘（估計）');
+   html+=tripStop(clockText(dinnerStart)+'<span class="range-separator">–</span>'+clockText(dinnerStart+90),'梅田晚餐','用餐預留 90 分鐘');
   }
   if(day===10){html+=tripMove('なんば駅','関西国際空港','transit','南海なんば → 関西空港','車程約 40–55 分鐘（估計）');html+=tripStop('20:55','関西国際空港','AirAsia AK177 · 預定起飛');}
   if(day<=9&&previous)html+=tripHotel(day,previous);
