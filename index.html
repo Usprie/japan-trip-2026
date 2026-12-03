@@ -390,14 +390,14 @@ function legUpperMinutes(from,to,mode){
  return mode==='walking'?15:mode==='transit'||mode==='bus'?45:30;
 }
 function scheduledVisits(day,entries){
- const base=day===6?15*60+25:day===7?9*60+30:day===8?9*60:day===9?9*60+45:10*60;
+ const base=day===6?15*60:day===7?9*60+45:day===8?9*60:day===9?10*60:10*60;
  let prevEnd=null,prev=null;
  return entries.map((x,i)=>{
   const target=clockMinutes(x.time);
   const mode=prev?routeMode(day,x,prev.map):'walking';
   const transit=prev?legUpperMinutes(prev.map,x.map,mode):0;
   const earliest=prevEnd===null?base:prevEnd+transit;
-  const start=Math.max(earliest,target===null?earliest:target);
+  const start=prevEnd===null?(target===null?base:target):Math.max(earliest,target===null?earliest:target);
   const end=start+visitLength(x);
   prev=x;prevEnd=end;
   return {...x,scheduledStart:start,scheduledEnd:end,scheduledLeg:transit};
