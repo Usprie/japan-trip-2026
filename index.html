@@ -313,6 +313,18 @@ ruby{ruby-position:over}ruby rt{font-size:.58em;font-weight:500;color:#75847c;le
 /* v65: non-interactive stop cards when no expanded content exists */
 .timeline .stop-static .stop-static-card{display:flex;align-items:center;min-height:62px;padding:14px 16px;border:1px solid #dce8df;border-radius:14px;background:#fff}
 .timeline .stop-static .stop-summary-copy{width:100%}
+
+/* Mobile: reserve more horizontal room for readable itinerary cards. */
+@media(max-width:767px){
+ .timeline{--trip-left:49px!important;--trip-track:18px!important;--trip-gap:7px!important}
+ .timeline .trip-clock{font-size:11px!important;white-space:nowrap!important}
+ .timeline .trip-row .stop-details>summary,.timeline .stop-static .stop-static-card{padding-left:12px!important;padding-right:12px!important}
+ .timeline .trip-travel-copy{padding-left:9px!important;padding-right:5px!important}
+ .timeline .trip-row .stop-details-body{overflow-wrap:anywhere}
+}
+@media(max-width:380px){
+ .timeline{--trip-left:45px!important;--trip-track:16px!important;--trip-gap:6px!important}
+}
 </style></head><body><header><small>JAPAN JOURNEY · 2026.12.06—12.10</small><h1>大阪・京都歷史散策</h1></header><main>
 <div class="flight"><article><small>✈ 去程 · 12/6（日）</small><b>台北 TPE 09:00 → 大阪 KIX 12:20</b><div>Thai Lion Air SL396 · 約 2 小時 20 分</div></article><article><small>✈ 回程 · 12/10（四）</small><b>大阪 KIX 20:55 → 台北 TPE 23:15</b><div>AirAsia AK177 · 約 3 小時 20 分</div></article></div>
 <div class="tabs"><button class="active" data-tab="d6"><span class="tab-full">12/6 梅田購物</span><span class="tab-short">12/6</span></button><button data-tab="d7"><span class="tab-full">12/7 二条城・祇園</span><span class="tab-short">12/7</span></button><button data-tab="d8"><span class="tab-full">12/8 東山古寺</span><span class="tab-short">12/8</span></button><button data-tab="d9"><span class="tab-full">12/9 清水・難波</span><span class="tab-short">12/9</span></button><button data-tab="d10"><span class="tab-full">12/10 回國</span><span class="tab-short">12/10</span></button><button data-tab="guide">京都導覽</button></div>
