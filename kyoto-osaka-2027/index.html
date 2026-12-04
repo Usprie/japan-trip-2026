@@ -1,69 +1,412 @@
-<!doctype html>
-<html lang="zh-Hant">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="2027 年 2 月 18–24 日 京都、大阪七天交通及景點時間表">
-<title>京都・大阪 七天旅行手冊</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<style>
-:root{--paper:#f5f3ee;--card:#fff;--ink:#22312d;--muted:#53645d;--green:#203c35;--soft:#edf4f1;--clay:#92503e;--line:#e4e1d9}
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>京都・大阪 七天旅行手冊</title><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>:root{--bg:#f5f3ee;--card:#fff;--ink:#22312d;--muted:#65746f;--accent:#a14c38;--line:#e4e1d9;--soft:#f0ece3}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,-apple-system,sans-serif}
-header{background:var(--green);color:white;padding:calc(24px + env(safe-area-inset-top)) 18px 24px}
-header div,main{max-width:1000px;margin:auto}
-header p{margin:0;color:#d9e8df;font-size:.85rem;letter-spacing:.04em}
-h1{font-size:clamp(1.6rem,4vw,2.2rem);margin:.2rem 0 0}
-main{padding:16px 18px 45px}
-.flights{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.card,.stop article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 16px}
-.card b,.card span{display:block}
-.card span,.hotel,.note,.route,.weather{color:var(--muted);font-size:.9rem}
-nav{position:sticky;top:0;z-index:500;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:8px 0;background:var(--paper)}
-button{font:inherit;cursor:pointer}
-nav button{border:0;border-radius:9px;background:transparent;color:var(--green);padding:9px 0;min-height:42px;font-size:.9rem}
-nav button[aria-current=date]{background:var(--green);color:white;font-weight:700}
-h2{margin:12px 0 6px;font-size:clamp(1.35rem,4.6vw,1.85rem);line-height:1.35}
-.note,.weather{padding:9px 12px;background:var(--soft);border-radius:9px;margin:9px 0}
-.hotel{border-left:2px solid #a7b7ad;margin:12px 0;padding-left:9px}
-details{margin:12px 0 16px}
-summary{cursor:pointer;color:var(--green);font-weight:650}
-.map{height:290px;border:1px solid var(--line);border-radius:11px;margin-top:8px;z-index:0}
-details:not([open]) > :not(summary){display:none}
-.map-note{margin:4px 0 0;font-size:.8rem;color:var(--muted)}
-.timeline{border-left:2px solid #d5d8d0;margin:16px 0 0 122px;padding-left:16px}
-.stop{position:relative;margin-bottom:12px}
-.stop::before{content:"";position:absolute;left:-23px;top:20px;width:10px;height:10px;border:1px solid var(--paper);border-radius:50%;background:var(--clay)}
-.time{position:absolute;right:calc(100% + 28px);top:13px;color:var(--clay);white-space:nowrap;font-weight:700;font-size:.83rem}
-h3{margin:0;font-size:1.15rem;line-height:1.45}
-.reading{display:block;font-weight:500;font-size:.75rem;color:var(--muted)}
-.description{margin:.35rem 0}
-.route{padding:7px 10px;border-radius:8px;background:var(--soft);margin:.45rem 0 0}
-.check{border:1px solid #ccd9d1;background:#fff;border-radius:8px;color:var(--green);font-size:.85rem;padding:5px 9px;margin-top:9px;min-height:36px}
-.check[aria-pressed=true]{background:var(--soft);font-weight:700}
-.refs ul{margin:8px 0;padding-left:1.4rem}
-a{color:#285945}
-@media(max-width:600px){
- main{padding:10px 10px 35px}
- .flights{grid-template-columns:1fr}
- .timeline{margin-left:5px;padding-left:10px}
- .stop::before{left:-16px;top:17px}
- .time{position:static;display:inline-block;margin:0 0 4px;padding:1px 7px;background:#f3eae2;border-radius:5px}
- .stop article{padding:10px 11px}
- .map{height:240px}
- header{padding-inline:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 system-ui,-apple-system,'Noto Sans TC',sans-serif}
+header{background:#203c35;color:white;padding:35px max(18px,calc((100vw - 1120px)/2)) 30px}
+header small{letter-spacing:.16em;color:#c5d7cd}
+header h1{font-size:clamp(28px,4vw,43px);line-height:1.2;margin:10px 0}
+header p{max-width:850px;color:#d6e2dc;margin:0}
+main{max-width:1120px;margin:auto;padding:22px 16px 60px}
+.flight{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.flight article,.info,.stop article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px}
+.flight b{display:block;font-size:17px}
+.flight small,.muted{color:var(--muted)}
+.tabs{display:flex;gap:8px;overflow:auto;padding:8px 0 14px;position:sticky;top:0;background:var(--bg);z-index:999}
+.tabs button,.tools button{cursor:pointer;border:1px solid var(--line);background:white;border-radius:999px;padding:10px 14px;color:var(--ink);font:inherit;white-space:nowrap}
+.tabs button.active{background:var(--ink);color:white}
+.panel{display:none}
+.panel.active{display:block}
+.dayhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.dayhead h2{margin:8px 0 0;font-size:26px}
+.dayhead p{margin:0 0 15px;color:var(--muted)}
+.map{height:340px;border:1px solid var(--line);border-radius:15px;overflow:hidden;background:#e8eee8;margin:8px 0 10px}
+.timeline{border-left:2px solid #d5d8d0;margin:18px 0 0 48px}
+.stop{position:relative;margin:0 0 18px 18px}
+.stop:before{content:'';position:absolute;left:-26px;top:19px;width:12px;height:12px;border-radius:50%;background:var(--accent);border:3px solid var(--bg)}
+.stop article{padding:17px}
+.stop h3{font-size:18px;margin:0}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.progress{height:6px;background:#e4e4dc;border-radius:10px;overflow:hidden;margin:0 0 18px}
+.progress div{height:100%;background:#688f76;width:0}
+.info h3{margin:0 0 6px}
+.info p{margin:5px 0}
+@media(max-width:680px){
+.flight{grid-template-columns:1fr}
+.map{height:290px}
+.stop article{padding:13px}
+.timeline{margin-left:44px}
 }
-</style>
-</head>
-<body>
-<header><div><p>2027.02.18–02.24 · 京都 4 晚 / 大阪 2 晚</p><h1>京都・大阪 七天旅行手冊</h1></div></header>
-<main>
-<section class="flights" aria-label="航班">
- <article class="card"><b>2/18（四）越捷航空　桃園 → 關西</b><span>07:30 TPE → 11:00 KIX · 手提 7 kg</span></article>
- <article class="card"><b>2/24（三）樂桃航空　關西 → 桃園</b><span>15:25 KIX → 17:55 TPE · 手提 7 kg／託運 20 kg</span></article>
+@media print{
+header{padding:16px;background:white;color:black}
+.tabs,.tools{display:none}
+.panel{display:block!important;break-before:page}
+.map{height:230px}
+.stop{break-inside:avoid}
+.flight{grid-template-columns:1fr 1fr}
+}
+.checktime{font-size:12px;color:#36775b;margin-top:5px;font-weight:600}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+button,a{-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation}
+@media(max-width:767px){
+body{font-size:15px;line-height:1.65;overflow-x:hidden}
+header{padding:calc(20px + env(safe-area-inset-top,0px)) 17px 19px}
+header small{font-size:10px;letter-spacing:.10em}
+header h1{font-size:27px;margin:8px 0}
+header p{font-size:13px;line-height:1.65}
+main{padding:12px 12px calc(100px + env(safe-area-inset-bottom,0px));max-width:100%}
+.flight{gap:8px;margin-bottom:12px}
+.flight article{padding:11px 12px}
+.flight b{font-size:14px}
+.flight small{font-size:11px}
+.tabs{top:0;padding:8px 0 10px;gap:7px;z-index:1100;scrollbar-width:none;overscroll-behavior-x:contain}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{font-size:12px;padding:9px 12px;min-height:40px}
+.dayhead{align-items:flex-start;gap:3px}
+.dayhead h2{font-size:22px;line-height:1.3;margin:9px 0 5px}
+.dayhead p{font-size:13px;margin-bottom:9px}
+.map{height:245px;border-radius:12px}
+.info,.stop article{border-radius:12px;padding:13px}
+.timeline{margin-left:15px;border-left:2px solid #d5d8d0}
+.stop{margin:0 0 13px 14px}
+.stop:before{left:-21px;top:18px;width:10px;height:10px}
+.stop h3{font-size:17px;line-height:1.4}
+.stop article{padding:12px}
+.tools{gap:7px}
+.tools button{min-height:44px;font-size:12px;padding:8px 11px}
+a{overflow-wrap:anywhere}
+.info,.stop article{min-width:0}
+.leaflet-container{z-index:0}
+}
+@media(max-width:360px){
+header h1{font-size:24px}
+.tabs button{font-size:11px;padding:8px 9px}
+.stop h3{font-size:16px}
+}
+@media(min-width:768px) and (max-width:1024px){
+main{padding:20px 20px 55px}
+.map{height:330px}
+}
+header{padding-top:24px;padding-bottom:22px}
+header h1{font-size:clamp(24px,3vw,35px);margin:6px 0 0}
+.tabs{gap:5px;padding:9px 0;margin-bottom:5px;align-items:center;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{border:0;background:transparent;border-radius:11px;padding:9px 12px;font-size:13px;font-weight:600;color:#64716b;transition:background .15s,color .15s}
+.tabs button:hover{background:#e8eae5;color:#22312d}
+.tabs button.active{background:#203c35;color:#fff;box-shadow:0 2px 7px #203c3520}
+.toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 10px}
+.tools{display:flex;gap:5px;align-items:center;margin:0;padding:4px;background:#eaece6;border:1px solid #e1e4dc;border-radius:13px}
+.tools .tool-icon{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 39px;width:39px;height:39px;min-height:39px;padding:0;border:0;border-radius:9px;background:transparent;color:#43574f;cursor:pointer}
+.tools .tool-icon:hover,.tools .tool-icon:focus-visible{background:#fff;color:#203c35;box-shadow:0 2px 8px #172e2415;outline:none}
+.tools .tool-icon.danger-icon:hover{color:#b54b45}
+.tool-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tool-icon::after{content:attr(data-tooltip);position:absolute;bottom:calc(100% + 10px);left:50%;transform:translate(-50%,4px);padding:6px 9px;background:#22312d;color:white;font-size:12px;line-height:1.4;white-space:nowrap;border-radius:7px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s,transform .15s;z-index:1400;box-shadow:0 4px 12px #0002}
+@media(hover:hover){
+.tool-icon:hover::after{opacity:1;visibility:visible;transform:translate(-50%,0)}
+}
+.tool-icon:focus-visible::after{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.toolbar #progressText{font-size:12px;white-space:nowrap}
+.progress{margin-bottom:9px}
+@media(max-width:767px){
+header{padding-top:calc(15px + env(safe-area-inset-top,0px));padding-bottom:15px}
+header h1{font-size:25px}
+.tabs{padding:6px 0;gap:4px}
+.tabs button{font-size:12px;padding:8px 10px;min-height:37px}
+.toolbar{gap:9px}
+.tools{padding:3px;gap:3px}
+.tools .tool-icon{width:41px;height:41px;min-height:41px;flex-basis:41px}
+.toolbar #progressText{font-size:11px}
+}
+@media print{
+.toolbar{display:none}
+}
+.info.morning{background:#edf4f1!important;border:1px solid #d5e5dd!important;border-left:0!important;border-radius:14px;box-shadow:none;padding:17px 19px!important;margin:12px 0 20px!important}
+.info.morning h3{display:flex;align-items:center;gap:8px;font-size:16px;color:#244e40;margin:0 0 10px;line-height:1.5}
+.info.morning p{color:#334d43;font-size:13px;line-height:1.85;margin:6px 0}
+@media(max-width:767px){
+.info.morning{padding:13px 14px!important;margin:10px 0 17px!important}
+.info.morning h3{font-size:15px}
+.info.morning p{font-size:12.5px}
+}
+@media print{
+.info.morning{background:#f3f6f3!important}
+}
+ruby{ruby-position:over}
+ruby rt{font-size:.58em;font-weight:500;color:#75847c;letter-spacing:.02em}
+.timeline .stop-title ruby{ruby-position:over}
+.timeline .stop-title ruby rt{font-size:.55em;font-weight:500;letter-spacing:0;color:#75847c}
+.dayhead ruby rt{color:#71877d}
+.weather-day{margin:9px 0 15px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.weather-period{background:#f5f8f6;border:1px solid #dce6de;border-radius:12px;padding:11px 14px;min-width:0}
+.weather-period h3{font-size:13px;margin:0 0 4px;color:#35584c}
+.weather-summary{font-size:14px;font-weight:700;color:#243b33}
+.weather-details{font-size:12px;color:#63756b;margin-top:4px}
+@media(max-width:560px){
+.weather-day{gap:7px}
+.weather-period{padding:9px 10px}
+.weather-summary{font-size:13px}
+.weather-details{font-size:11px}
+}
+.dayhead{align-items:flex-start}
+.dayhead>div{width:100%}
+.dayhead p{max-width:100%;line-height:1.55}
+:root{--bg:#f7f8f5;--card:#fff;--ink:#253630;--muted:#6b7b73;--accent:#476f60;--line:#e4e9e3;--soft:#f2f5f0}
+body{line-height:1.58}
+header{background:#203b33}
+main{max-width:1040px}
+.flight article,.stop article{border-color:var(--line);box-shadow:0 2px 10px #203b3308}
+.stop article{padding:13px 15px}
+.stop{margin-bottom:12px}
+.stop h3{font-size:16px;font-weight:700}
+.day-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:4px 0 9px;font-size:12px;color:#566b60}
+.day-summary strong{font-size:13px;color:#2d5748}
+.timeline{margin-top:12px}
+.tabs{z-index:950}
+.tools .tool-icon{color:#47675b}
+@media(max-width:767px){
+main{padding-bottom:42px}
+.tabs{position:sticky;top:0;z-index:1150;background:#f7f8f5;box-shadow:0 3px 10px #2536300a}
+.stop article{padding:12px}
+.stop h3{font-size:16px}
+.flight article{padding:10px}
+.day-summary{gap:5px}
+}
+.weather-day{margin:8px 0 12px}
+.weather-period{padding:8px 12px}
+.weather-period h3{margin-bottom:2px}
+.weather-details{font-size:11px}
+@media(max-width:767px){
+.weather-day{margin:7px 0 11px}
+}
+.tab-short{display:none}
+@media(max-width:767px){
+.tabs{display:flex;gap:4px;overflow-x:auto;justify-content:flex-start;padding:7px 0 10px}
+.tabs button[data-tab^="d"]{flex:0 0 calc((100% - 16px)/5);min-width:0;padding:10px 1px;font-size:12px;text-align:center;white-space:nowrap;border-radius:9px}
+.tabs button[data-tab="guide"]{flex:0 0 auto;padding:10px 13px;font-size:12px;border-radius:9px}
+.tabs .tab-full{display:none}
+.tabs .tab-short{display:inline}
+}
+.timeline{--trip-rail:#6da8c2}
+.timeline .compact-stop{display:grid;grid-template-columns:72px 18px minmax(0,1fr);column-gap:10px;align-items:start;position:relative;margin:0;padding:5px 0 12px;background:transparent}
+.timeline .compact-stop:before{content:"";position:absolute;left:80px;top:0;bottom:0;border-left:2px solid var(--trip-rail);z-index:0}
+.timeline .compact-stop:after{content:"";grid-column:2;grid-row:1;width:9px;height:9px;margin:15px 0 0 4px;background:#4d9bc0;border:2px solid #fff;border-radius:50%;z-index:1;box-shadow:0 0 0 1px #6da8c2}
+.timeline .compact-stop article{grid-column:3;grid-row:1;min-width:0;padding:0;background:none;border:0;box-shadow:none}
+.timeline .compact-stop .stop-details{background:#fff;border:1px solid #e3eae5;border-radius:10px;overflow:hidden}
+.timeline .compact-stop .stop-details>.stop-toggle{cursor:pointer;list-style:none;position:relative;padding:11px 32px 11px 13px;min-height:44px}
+.timeline .compact-stop .stop-details>.stop-toggle:after{content:"⌄";position:absolute;right:12px;top:13px;font-size:16px;color:#729184}
+.timeline .compact-stop .stop-title{display:block;font-weight:700;font-size:14px;line-height:1.5;color:#263e34;overflow-wrap:anywhere}
+.timeline .compact-stop .stop-details-body{border-top:1px solid #e8ede9;padding:12px 14px;font-size:13px;line-height:1.85;color:#45584d}
+.timeline .compact-stop .stop-details-body p{margin:0 0 10px}
+.timeline .compact-stop .stop-details-body h4{margin:10px 0 5px;font-size:14px}
+@media(max-width:767px){
+.timeline .compact-stop{grid-template-columns:54px 15px minmax(0,1fr);gap:6px}
+.timeline .compact-stop:before{left:61px}
+.timeline .compact-stop:after{margin-left:2px}
+.timeline .compact-stop .stop-details>.stop-toggle{padding:10px 26px 10px 11px}
+.timeline .compact-stop .stop-title{font-size:13px}
+}
+.timeline{border-left:0!important;margin:16px 0 12px!important;padding:0!important;position:relative;--trip-rail:#77a6ae}
+.timeline .compact-stop{position:relative!important;margin:0!important;display:grid!important;grid-template-columns:64px 18px minmax(0,1fr)!important;gap:9px!important;min-height:0!important;padding:0 0 13px!important;align-items:start!important}
+.timeline .compact-stop:before{content:none!important;display:none!important}
+.timeline .compact-stop:after{content:""!important;position:relative!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;grid-column:2!important;grid-row:1!important;display:block!important;width:10px!important;height:10px!important;margin:15px auto 0!important;border:2px solid #fff!important;border-radius:50%!important;background:#498b98!important;box-shadow:0 0 0 2px #87b0b7!important;z-index:2!important}
+.timeline .compact-stop article{grid-column:3!important;grid-row:1!important;padding:0!important;margin:0!important;min-width:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.timeline .compact-stop .stop-details{border:1px solid #e1e9e4!important;background:#fff!important;border-radius:10px!important}
+.timeline .compact-stop .stop-details>.stop-toggle{min-height:0!important;padding:10px 29px 10px 12px!important}
+.timeline .compact-stop .stop-title{font-size:14px!important;line-height:1.45!important}
+@media(max-width:767px){
+.timeline .compact-stop{grid-template-columns:48px 14px minmax(0,1fr)!important;gap:7px!important}
+.timeline .compact-stop .stop-title{font-size:13px!important}
+.timeline .compact-stop .stop-details>.stop-toggle{padding:10px 25px 10px 10px!important}
+}
+.stay-card{box-sizing:border-box;display:flex;align-items:flex-start;gap:14px;width:calc(100% - 91px);margin:12px 0 20px 91px;padding:19px 20px;background:#edf5f1;border:1px solid #d7e7dd;border-radius:14px;color:#264c3e}
+.stay-card .stay-symbol{flex:0 0 34px;display:grid;place-items:center;width:34px;height:34px;background:#dcebe2;border-radius:10px;font-size:20px}
+.stay-card .stay-info{display:block;flex:1;min-width:0}
+.stay-card strong{display:block;font-size:18px;line-height:1.5;overflow-wrap:anywhere;color:#24493b}
+.stay-card p{display:block!important;font-size:13px;line-height:1.7;color:#577165;margin:9px 0 11px}
+.stay-card a{font-size:13px;font-weight:650;color:#247a75;text-decoration:none}
+@media(max-width:767px){
+.stay-card{width:calc(100% - 69px);margin-left:69px;padding:14px 12px;gap:10px}
+.stay-card .stay-symbol{width:29px;height:29px;flex-basis:29px;font-size:17px}
+.stay-card strong{font-size:15px}
+.stay-card p{font-size:12px}
+}
+.timeline .compact-stop .stop-details{background:#fff!important;border:1px solid #dde7e1!important;border-radius:15px!important;box-shadow:0 2px 10px rgba(29,57,44,.035)!important;overflow:hidden!important;transition:border-color .2s,box-shadow .2s!important}
+.timeline .compact-stop .stop-details.is-open{border-color:#b9d0c2!important;box-shadow:0 7px 23px rgba(28,61,44,.09)!important}
+.timeline .compact-stop .stop-details>.stop-toggle{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;min-height:66px!important;padding:13px 16px!important;list-style:none!important;outline-offset:3px}
+.timeline .compact-stop .stop-details>.stop-toggle::after{content:none!important;display:none!important}
+.timeline .compact-stop .stop-details>.stop-toggle:focus-visible{outline:2px solid #398b7c}
+.timeline .compact-stop .stop-summary-copy{display:block;flex:1;min-width:0}
+.timeline .compact-stop .stop-title{font-size:15px!important;line-height:1.5!important;letter-spacing:.005em!important;color:#263f35!important;font-weight:750!important}
+.timeline .compact-stop .stop-expand-indicator{display:flex;align-items:center;justify-content:center;flex:0 0 30px;width:30px;height:30px;border-radius:9px;background:#eef5f0;color:#537c69;transition:transform .2s,background .2s}
+.timeline .compact-stop .stop-details.is-open .stop-expand-indicator{transform:rotate(180deg);background:#dcebe2;color:#315e4b}
+.timeline .compact-stop .stop-details-body{padding:0!important;border-top:1px solid #e8eee9!important;background:#fff!important;color:#40584b!important}
+.timeline .compact-stop .expanded-content{padding:19px 20px 20px!important}
+.timeline .compact-stop .expanded-observe{background:#f1f6f2;border-left:3px solid #82a994;border-radius:0 10px 10px 0;padding:13px 15px;margin:17px 0}
+.timeline .compact-stop .expanded-observe strong{font-size:12px;color:#3d7258}
+.timeline .compact-stop .expanded-observe p{font-size:13px;line-height:1.9;margin:6px 0 0!important}
+.timeline .compact-stop .expanded-checkin{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:20px;padding-top:15px;border-top:1px solid #e8eee9}
+.timeline .compact-stop .expanded-checkin button{cursor:pointer;border:1px solid #a8c8b5;border-radius:9px;background:#eff6f0;color:#315f47;padding:9px 14px;font:600 12px/1.4 inherit}
+.timeline .compact-stop .expanded-checkin .checktime{font-size:11px;color:#71867a}
+@media(max-width:767px){
+.timeline .compact-stop .stop-details>.stop-toggle{padding:12px 12px!important;min-height:61px!important;gap:8px!important}
+.timeline .compact-stop .stop-title{font-size:14px!important}
+.timeline .compact-stop .stop-expand-indicator{width:28px;height:28px;flex-basis:28px}
+.timeline .compact-stop .expanded-content{padding:16px 14px 18px!important}
+}
+@media(min-width:768px){
+.timeline .compact-stop{grid-template-columns:118px 18px minmax(0,1fr)!important;gap:11px!important}
+.timeline .compact-stop:after{margin-left:auto!important;margin-right:auto!important}
+}
+@media(max-width:767px){
+.timeline .compact-stop{grid-template-columns:79px 14px minmax(0,1fr)!important;gap:7px!important}
+.timeline .compact-stop .stop-title{font-size:13px!important}
+}
+.timeline{--trip-left:94px;--trip-track:24px;--trip-gap:12px;position:relative!important;padding:0!important;border:0!important;margin:16px 0!important}
+.timeline .trip-row{display:flex!important;align-items:flex-start!important;gap:var(--trip-gap)!important;margin:0!important;padding:0!important;position:relative!important}
+.timeline .trip-clock{flex:0 0 var(--trip-left);min-width:0;text-align:right;font-size:12px;font-weight:650;line-height:1.5;color:#486a62;padding:15px 0 0;overflow-wrap:normal;white-space:normal}
+.timeline .range-separator{display:block;color:#8b9d95;font-size:10px;line-height:1.1}
+.timeline .trip-axis{position:absolute!important;left:calc(var(--trip-left) + var(--trip-gap));top:0;bottom:0;width:var(--trip-track);display:flex;justify-content:center;align-items:flex-start;overflow:visible!important;pointer-events:none}
+.timeline .trip-axis:before{content:"";position:absolute!important;top:0!important;bottom:0!important;left:50%!important;transform:translateX(-50%)!important;width:2px!important;background:#86b2b9!important;border:0!important;display:block!important}
+.timeline .trip-dot{position:relative;z-index:2;width:13px;height:13px;border:3px solid #fff;border-radius:50%;background:#4d91a1;box-shadow:0 0 0 2px #87b1bc;margin-top:17px}
+.timeline .trip-mode{position:relative;z-index:2;display:flex;justify-content:center;align-items:center;width:27px;height:27px;margin-top:15px;background:#f7f8f5;font-size:16px;line-height:1}
+.timeline .trip-main{flex:1 1 0%;margin-left:calc(var(--trip-track) + var(--trip-gap));min-width:0;padding:0 0 13px!important}
+.timeline .trip-place .trip-main{padding-bottom:12px!important}
+.timeline .trip-travel .trip-main{padding:0 0 8px!important}
+.timeline .trip-travel-copy{padding:13px 10px 17px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;line-height:1.55}
+.timeline .trip-travel-copy strong{font-size:13px;color:#406e7c;font-weight:650}
+.timeline .trip-travel-copy small{font-size:12px;color:#72887e}
+.timeline .trip-travel-copy a{font-size:12px;color:#267e9a;text-decoration:none}
+.timeline .trip-row .compact-stop{display:block!important;min-height:0!important;padding:0!important;margin:0!important;background:none!important}
+.timeline .trip-row .compact-stop:before,.timeline .trip-row .compact-stop:after{display:none!important;content:none!important}
+.timeline .trip-row .compact-stop article{display:block!important;padding:0!important;margin:0!important;width:100%!important;background:none!important;box-shadow:none!important;border:0!important}
+.timeline .trip-row .stop-details{border-radius:13px!important}
+.timeline .trip-terminal .trip-axis:before{bottom:auto!important;height:24px!important}
+.timeline .trip-terminal .stay-card{width:100%!important;margin:0!important}
+.timeline .trip-terminal .trip-main{padding-bottom:0!important}
+@media(max-width:767px){
+.timeline{--trip-left:76px;--trip-track:18px;--trip-gap:8px}
+.timeline .trip-clock{font-size:11px;padding-top:14px}
+.timeline .trip-travel-copy{padding:12px 5px 16px}
+.timeline .trip-travel-copy strong{font-size:12px}
+.timeline .trip-travel-copy small,.timeline .trip-travel-copy a{font-size:11px}
+.timeline .trip-mode{font-size:14px;width:25px;height:25px}
+.timeline .trip-terminal .stay-card{padding:12px!important}
+}
+.timeline > .trip-row:first-child > .trip-axis:before{top:23px!important}
+.timeline>.trip-row:first-child .trip-axis:before{top:24px!important}
+.timeline>.trip-row:first-child .trip-dot{margin-top:17px}
+.timeline .trip-mode{width:32px!important;height:32px!important;font-size:20px!important;margin-top:10px!important}
+.timeline .trip-travel-copy{padding:15px 12px 19px!important;gap:8px!important}
+.timeline .merged-observe{margin-top:18px!important}
+.timeline .merged-observe p+p{margin-top:10px!important;padding-top:10px;border-top:1px solid #dce9df}
+.timeline .stay-info>strong{display:block!important;font-size:19px!important;line-height:1.5!important;margin:0 0 8px!important}
+.timeline .stay-info>p{font-size:12px!important;color:#607b6d!important;line-height:1.7!important}
+.dayhead p{display:none!important}
+@media(max-width:767px){
+.timeline .trip-mode{width:29px!important;height:29px!important;font-size:18px!important}
+.timeline .trip-travel-copy{padding:12px 7px 18px!important}
+}
+.timeline .trip-clock .range-separator{display:block!important;width:100%!important;text-align:center!important;margin:2px 0!important;line-height:1!important;font-size:12px!important;font-weight:500!important;color:#81968d!important}
+.timeline .trip-clock{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;text-align:center!important;font-variant-numeric:tabular-nums!important}
+.timeline .trip-clock .range-separator{display:block!important;align-self:center!important;width:auto!important;margin:3px auto!important;text-align:center!important;font-size:12px!important;line-height:1!important}
+.timeline .compact-stop .stop-summary-copy{display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;gap:5px 11px!important;min-width:0!important}
+.timeline .compact-stop .stop-title{display:inline!important;flex:0 1 auto!important;max-width:100%!important}
+.timeline .compact-stop .stop-summary-description{display:inline-block!important;flex:0 1 auto!important;max-width:100%!important;margin:0!important;padding:2px 8px!important;border-radius:6px!important;background:#eef4f0!important;color:#627d6e!important;font-size:11px!important;line-height:1.55!important;font-weight:450!important;vertical-align:baseline!important}
+@media(max-width:600px){
+.timeline .compact-stop .stop-summary-copy{gap:5px 7px!important}
+.timeline .compact-stop .stop-summary-description{font-size:10.5px!important;padding:2px 6px!important}
+}
+.timeline .stop-static .stop-static-card{display:flex;align-items:center;min-height:62px;padding:14px 16px;border:1px solid #dce8df;border-radius:14px;background:#fff}
+.timeline .stop-static .stop-summary-copy{width:100%}
+@media(max-width:767px){
+.timeline{--trip-left:49px!important;--trip-track:18px!important;--trip-gap:7px!important}
+.timeline .trip-clock{font-size:11px!important;white-space:nowrap!important}
+.timeline .trip-row .stop-details>.stop-toggle,.timeline .stop-static .stop-static-card{padding-left:12px!important;padding-right:12px!important}
+.timeline .trip-travel-copy{padding-left:9px!important;padding-right:5px!important}
+.timeline .trip-row .stop-details-body{overflow-wrap:anywhere}
+}
+@media(max-width:380px){
+.timeline{--trip-left:45px!important;--trip-track:16px!important;--trip-gap:6px!important}
+}
+.timeline .trip-row,.timeline .trip-main,.timeline .compact-stop,.timeline .compact-stop article{min-height:0!important}
+.timeline .trip-row{height:auto!important}
+.day-summary:has(strong:empty){display:none!important}
+.timeline .compact-stop .stop-details>.stop-toggle{
+ display:flex!important;width:100%!important;box-sizing:border-box!important;
+ border:0!important;border-radius:inherit!important;background:transparent!important;
+ color:inherit!important;text-align:left!important;font:inherit!important;
+ cursor:pointer!important;-webkit-appearance:none!important;appearance:none!important;
+}
+.timeline .compact-stop .stop-details>.stop-details-body[hidden],.timeline .compact-stop .stop-details:not(.is-open)>.stop-details-body{display:none!important}
+.timeline .compact-stop .stop-details.is-open>.stop-details-body:not([hidden]){display:block!important}
+.timeline .compact-stop .stop-details{height:auto!important;min-height:0!important}
+@media(max-width:767px){
+.panel[id^="d"]{touch-action:pan-y pinch-zoom}
+}
+.tabs{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px!important}
+.tabs button,.tabs button:last-child{min-width:0!important;width:auto!important;padding-inline:3px!important}
+@media(max-width:767px){.tabs .tab-full{display:none!important}.tabs .tab-short{display:inline!important}}
+.day-map,.refs{margin:14px 0}
+.day-map summary,.refs summary{cursor:pointer;font-weight:650;color:#2e5e50}
+.day-map>.map{height:280px;z-index:0}
+.day-map:not([open])>.map{display:none!important}
+.timeline>.trip-row:first-child.trip-travel>.trip-axis:before{top:24px!important}
+</style></head><body><header><small>JAPAN JOURNEY · 2027.02.18—02.24</small><h1>京都・大阪 七天旅行手冊</h1></header><main>
+<div class="flight">
+<article><small>✈ 去程 · 2/18（四）</small><b>台北 TPE 07:30 → 大阪 KIX 11:00</b><div>越捷航空 · 手提 7 kg</div></article>
+<article><small>✈ 回程 · 2/24（三）</small><b>大阪 KIX 15:25 → 台北 TPE 17:55</b><div>樂桃航空 · 手提 7 kg／託運 20 kg</div></article>
+</div>
+<nav class="tabs" aria-label="依日期切換行程"><button class="active" data-tab="d18" aria-controls="d18" aria-current="date"><span class="tab-full">2/18 御所西・北野</span><span class="tab-short">2/18</span></button><button class="" data-tab="d19" aria-controls="d19"><span class="tab-full">2/19 岡崎・祇園</span><span class="tab-short">2/19</span></button><button class="" data-tab="d20" aria-controls="d20"><span class="tab-full">2/20 美山</span><span class="tab-short">2/20</span></button><button class="" data-tab="d21" aria-controls="d21"><span class="tab-full">2/21 下鴨・貴船</span><span class="tab-short">2/21</span></button><button class="" data-tab="d22" aria-controls="d22"><span class="tab-full">2/22 宇治・難波</span><span class="tab-short">2/22</span></button><button class="" data-tab="d23" aria-controls="d23"><span class="tab-full">2/23 環球影城</span><span class="tab-short">2/23</span></button><button class="" data-tab="d24" aria-controls="d24"><span class="tab-full">2/24 返台</span><span class="tab-short">2/24</span></button></nav>
+<div class="toolbar" aria-label="旅行工具"><div class="tools"><button class="tool-icon" onclick="window.print()" aria-label="列印或另存 PDF" title="列印／另存 PDF" data-tooltip="列印／另存 PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 15h12v6H6zM18 12h.01"/></svg></button><button class="tool-icon" onclick="exportVisits()" aria-label="匯出打卡 CSV" title="匯出打卡 CSV" data-tooltip="匯出打卡 CSV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg></button><button class="tool-icon" onclick="copyVisits()" aria-label="複製打卡紀錄" title="複製打卡紀錄給 ChatGPT" data-tooltip="複製紀錄給 ChatGPT"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button><button class="tool-icon danger-icon" onclick="resetChecks()" aria-label="清除打卡紀錄" title="清除打卡紀錄" data-tooltip="清除打卡紀錄"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 15H6L5 6m5 4v7m4-7v7"/></svg></button></div><span class="muted" id="progressText"></span></div><div class="progress"><div id="progressBar"></div></div>
+<section class="panel active" id="d18">
+<div class="dayhead"><h2>2/18（四） 京都到著・御所西から北野へ</h2></div>
+<div class="day-summary"><strong id="next-18"></strong><span id="done-18"></span></div>
+<div class="weather-day" id="weather-day-18" aria-label="2/18 上午及下午天氣"></div>
+<div class="info morning">班機若延誤，先保北野天満宮和晴明神社的授與時間，開門較晚的護王神社可移到最後參拜。</div>
+<div class="timeline"><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">✈️</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>第 1 ターミナル → 步行至 JR 関西空港駅。航廈請以機票與航空公司通知為準。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">11:00<span class="range-separator">–</span>12:25</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop stop-static"><article><div class="stop-static-card"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">関西国際空港<rt>かんさいこくさいくうこう</rt></ruby></span><span class="stop-summary-description">VietJet 07:30 桃園起飛，11:00 抵達關西。下機後預留約 85 分鐘辦入境及走到駅。去程手提 7 公斤，無免費託運。</span></span></div></article></div></div></div><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">🚆</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>JR 特急はるか 関西空港 → 京都，車程約 75–85 分鐘，此段已含候車及寄物時間。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">12:25<span class="range-separator">–</span>14:15</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop stop-static"><article><div class="stop-static-card"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">京都駅・寄放行李<rt>きょうとえき</rt></ruby></span><span class="stop-summary-description">搭上合適班次後直達京都。到站先寄放行李並吃簡單午餐。</span></span></div></article></div></div></div><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">🚆</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>地下鉄烏丸線 京都 → 丸太町，步行約 7–10 分鐘。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">14:35<span class="range-separator">–</span>15:00</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop"><article><div class="stop-details"><button type="button" class="stop-toggle" aria-expanded="false"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">護王神社<rt>ごおうじんじゃ</rt></ruby></span><span class="stop-summary-description">看狛豬與足腰守護相關的奉納，留 25 分鐘參拜與買御守。</span></span><span class="stop-expand-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg></span></button><div hidden class="stop-details-body"><div class="expanded-content"><div class="expanded-checkin"><button type="button" data-stop="0-2" aria-pressed="false">○ 尚未參觀</button><div class="checktime"></div></div></div></div></div></article></div></div></div><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">🚶</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>從護王神社步行約 18–22 分鐘。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">15:20<span class="range-separator">–</span>15:45</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop"><article><div class="stop-details"><button type="button" class="stop-toggle" aria-expanded="false"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">晴明神社<rt>せいめいじんじゃ</rt></ruby></span><span class="stop-summary-description">看五芒星、晴明井和厄除桃。</span></span><span class="stop-expand-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg></span></button><div hidden class="stop-details-body"><div class="expanded-content"><div class="expanded-observe merged-observe"><strong>參觀重點</strong><p>一般參拜至 17:00，授與所至 16:30。</p></div><div class="expanded-checkin"><button type="button" data-stop="0-3" aria-pressed="false">○ 尚未參觀</button><div class="checktime"></div></div></div></div></div></article></div></div></div><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">🚌</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>走到今出川大宮，搭市バス 203 系統往北野天満宮・西大路四条方向，北野天満宮前下車。班距拉長時可直接步行約 25 分鐘。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">16:05<span class="range-separator">–</span>16:50</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop"><article><div class="stop-details"><button type="button" class="stop-toggle" aria-expanded="false"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">北野天満宮<rt>きたのてんまんぐう</rt></ruby></span><span class="stop-summary-description">沿樓門、三光門到本殿，看撫牛。</span></span><span class="stop-expand-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg></span></button><div hidden class="stop-details-body"><div class="expanded-content"><div class="expanded-observe merged-observe"><strong>參觀重點</strong><p>有梅花可順道賞花，梅苑如要入場須看當日開放及最後受付。境內一般 17:00 關門。</p></div><div class="expanded-checkin"><button type="button" data-stop="0-4" aria-pressed="false">○ 尚未參觀</button><div class="checktime"></div></div></div></div></div></article></div></div></div><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">🚌</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>北野天満宮前搭市バス 50 系統往京都駅前，預留 40–50 分鐘。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">17:10<span class="range-separator">–</span>18:00</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop stop-static"><article><div class="stop-static-card"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">返回京都駅<rt>きょうとえき</rt></ruby></span><span class="stop-summary-description">入住，晚餐可就近在京都駅或ポルタ解決。</span></span></div></article></div></div></div><div class="trip-row trip-place trip-terminal"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stay-card"><div class="stay-symbol">🏨</div><div class="stay-info"><strong>京都駅周邊</strong><p>京都駅 徒步 5–8 分鐘，京都塔側（烏丸口）優先。2/18–2/22 住同一家，共 4 晚。</p></div></div></div></div></div>
+<details class="day-map" data-date="18"><summary>看當天地圖</summary><div class="map"></div></details>
+</section><section class="panel " id="d19">
+<div class="dayhead"><h2>2/19（五） 岡崎・南禅寺・祇園</h2></div>
+<div class="day-summary"><strong id="next-19"></strong><span id="done-19"></span></div>
+<div class="weather-day" id="weather-day-19" aria-label="2/19 上午及下午天氣"></div>
+<div class="info morning">上午由北往南走，下午從三条沿鴨川往祇園。</div>
+<div class="timeline"><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">🚌</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>京都駅前搭市バス 5 系統往岩倉方向，東天王町下車後步行約 4–6 分鐘。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">08:40<span class="range-separator">–</span>09:25</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop stop-static"><article><div class="stop-static-card"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">前往岡崎<rt>おかざき</rt></ruby></span><span class="stop-summary-description">早餐後從飯店出發。</span></span></div></article></div></div></div><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">🚶</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>東天王町下車後步行。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">09:25<span class="range-separator">–</span>10:00</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop"><article><div class="stop-details"><button type="button" class="stop-toggle" aria-expanded="false"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">岡崎神社<rt>おかざきじんじゃ</rt></ruby></span><span class="stop-summary-description">看兔子石像、兔籤及子授けうさぎ。</span></span><span class="stop-expand-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg></span></button><div hidden class="stop-details-body"><div class="expanded-content"><div class="expanded-checkin"><button type="button" data-stop="1-1" aria-pressed="false">○ 尚未參觀</button><div class="checktime"></div></div></div></div></div></article></div></div></div><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">🚶</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>從岡崎神社步行約 15 分鐘。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">10:15<span class="range-separator">–</span>10:45</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop"><article><div class="stop-details"><button type="button" class="stop-toggle" aria-expanded="false"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">大豊神社<rt>おおとよじんじゃ</rt></ruby></span><span class="stop-summary-description">沿哲学の道南段走到入口，看大国社前的狛鼠，園內路段短。</span></span><span class="stop-expand-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg></span></button><div hidden class="stop-details-body"><div class="expanded-content"><div class="expanded-checkin"><button type="button" data-stop="1-2" aria-pressed="false">○ 尚未參觀</button><div class="checktime"></div></div></div></div></div></article></div></div></div><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">📍</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>沿哲学の道南段走約 15 分鐘。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">11:00<span class="range-separator">–</span>12:25</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop"><article><div class="stop-details"><button type="button" class="stop-toggle" aria-expanded="false"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">南禅寺<rt>なんぜんじ</rt></ruby></span><span class="stop-summary-description">安排水路閣與方丈庭園，想登三門可調整兩處付費區的停留時間。</span></span><span class="stop-expand-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg></span></button><div hidden class="stop-details-body"><div class="expanded-content"><div class="expanded-checkin"><button type="button" data-stop="1-3" aria-pressed="false">○ 尚未參觀</button><div class="checktime"></div></div></div></div></div></article></div></div></div><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">🚶</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>步行約 5–15 分鐘。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">12:25<span class="range-separator">–</span>13:35</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop stop-static"><article><div class="stop-static-card"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">蹴上・岡崎午餐<rt>けあげ・おかざき</rt></ruby></span><span class="stop-summary-description">在南禅寺門前或蹴上附近吃午餐，預留候位。</span></span></div></article></div></div></div><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">🚆</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>地下鉄東西線 蹴上 → 三条京阪，出站後步行約 2–4 分鐘。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">14:00<span class="range-separator">–</span>14:30</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop"><article><div class="stop-details"><button type="button" class="stop-toggle" aria-expanded="false"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">檀王法林寺<rt>だんのうほうりんじ</rt></ruby></span><span class="stop-summary-description">三条大橋旁的淨土宗寺院，看看黑貓與主夜神的信仰。</span></span><span class="stop-expand-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg></span></button><div hidden class="stop-details-body"><div class="expanded-content"><div class="expanded-observe merged-observe"><strong>參觀重點</strong><p>以境內參拜為主，堂內開放或授與品依現場。</p></div><div class="expanded-checkin"><button type="button" data-stop="1-5" aria-pressed="false">○ 尚未參觀</button><div class="checktime"></div></div></div></div></div></article></div></div></div><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">📍</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>從三条沿鴨川或花見小路往南走，約 20–25 分鐘。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">14:55<span class="range-separator">–</span>15:40</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop"><article><div class="stop-details"><button type="button" class="stop-toggle" aria-expanded="false"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">安井金比羅宮<rt>やすいこんぴらぐう</rt></ruby></span><span class="stop-summary-description">看縁切り縁結び碑，若想穿碑及奉納，保留排隊時間。</span></span><span class="stop-expand-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg></span></button><div hidden class="stop-details-body"><div class="expanded-content"><div class="expanded-observe merged-observe"><strong>參觀重點</strong><p>授與所可抓 17:30 前。</p></div><div class="expanded-checkin"><button type="button" data-stop="1-6" aria-pressed="false">○ 尚未參觀</button><div class="checktime"></div></div></div></div></div></article></div></div></div><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">🚌</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>從祇園或東山安井搭市バス 206 系統往京都駅，預留約 30–45 分鐘。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">15:40<span class="range-separator">–</span>17:30</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop stop-static"><article><div class="stop-static-card"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">祇園散步・返回京都駅<rt>ぎおん</rt></ruby></span><span class="stop-summary-description">時間充裕可走花見小路，想早點回飯店也可以。</span></span></div></article></div></div></div><div class="trip-row trip-place trip-terminal"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stay-card"><div class="stay-symbol">🏨</div><div class="stay-info"><strong>京都駅周邊</strong><p>京都駅周邊，第 2 晚。</p></div></div></div></div></div>
+<details class="day-map" data-date="19"><summary>看當天地圖</summary><div class="map"></div></details>
+</section><section class="panel " id="d20">
+<div class="dayhead"><h2>2/20（六） 美山かやぶきの里</h2></div>
+<div class="day-summary"><strong id="next-20"></strong><span id="done-20"></span></div>
+<div class="weather-day" id="weather-day-20" aria-label="2/20 上午及下午天氣"></div>
+<div class="info morning">下列班次取自現行週六表供規劃。出發前確認 2/20 的冬季運行與積雪，先存好回程班次。</div>
+<div class="timeline"><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">🚆</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>JR 嵯峨野線往園部・日吉，抵園部按當班資訊轉車。建議 08:35 前到京都駅月台。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">08:53<span class="range-separator">–</span>10:10</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop stop-static"><article><div class="stop-static-card"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">京都駅 → 日吉駅<rt>きょうとえき・ひよしえき</rt></ruby></span><span class="stop-summary-description">08:53 由京都出發，現行表約 09:54 抵達日吉，接 10:10 市營巴士。</span></span></div></article></div></div></div><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">📍</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>日吉駅 → 北（かやぶきの里），現行週六表約 56 分鐘。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">10:10<span class="range-separator">–</span>11:06</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop stop-static"><article><div class="stop-static-card"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">南丹市営バス<rt>なんたんしえいばす</rt></ruby></span><span class="stop-summary-description">搭往美山町自然文化村方向，在「北（かやぶきの里）」下車。上車告知司機站名，帶現金，車資先付。</span></span></div></article></div></div></div><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">🚶</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>在「北」下車後步行。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">11:06<span class="range-separator">–</span>12:10</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop"><article><div class="stop-details"><button type="button" class="stop-toggle" aria-expanded="false"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">美山かやぶきの里<rt>みやまかやぶきのさと</rt></ruby></span><span class="stop-summary-description">從巴士站沿紅郵筒走入聚落，上坡回望整排茅葺屋頂。</span></span><span class="stop-expand-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg></span></button><div hidden class="stop-details-body"><div class="expanded-content"><div class="expanded-observe merged-observe"><strong>參觀重點</strong><p>沿公共道路走，部分房屋仍有人居住。</p></div><div class="expanded-checkin"><button type="button" data-stop="2-2" aria-pressed="false">○ 尚未參觀</button><div class="checktime"></div></div></div></div></div></article></div></div></div><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">🚶</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>聚落內步行。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">12:10<span class="range-separator">–</span>13:10</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop stop-static"><article><div class="stop-static-card"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">美山午餐<rt>みやま</rt></ruby></span><span class="stop-summary-description">在聚落入口附近用餐。冬季營業依店家公告，出發前可在京都先買簡單備用午餐。</span></span></div></article></div></div></div><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">📍</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>14:50 前到「北」往日吉方向的站牌。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">13:10<span class="range-separator">–</span>14:50</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop stop-static"><article><div class="stop-static-card"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">聚落散步・美山民俗資料館<rt>みやまみんぞくしりょうかん</rt></ruby></span><span class="stop-summary-description">資料館若開放可看茅葺民家的室內結構。路面積雪時縮短上坡段，提早回站等車。</span></span></div></article></div></div></div><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">🚆</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>日吉搭 JR 經園部回京都。行程依 2026 現行週六時刻表規劃。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">15:01<span class="range-separator">–</span>16:53</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop stop-static"><article><div class="stop-static-card"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">北 → 日吉駅 → 京都駅<rt>きた・ひよしえき・きょうとえき</rt></ruby></span><span class="stop-summary-description">15:01 回程搭車，15:47 到日吉，16:05 搭 JR、16:53 到京都。錯過可搭 15:51，約 17:53 回京都。</span></span></div></article></div></div></div><div class="trip-row trip-place trip-terminal"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stay-card"><div class="stay-symbol">🏨</div><div class="stay-info"><strong>京都駅周邊</strong><p>京都駅周邊，第 3 晚。</p></div></div></div></div></div>
+<details class="day-map" data-date="20"><summary>看當天地圖</summary><div class="map"></div></details>
+</section><section class="panel " id="d21">
+<div class="dayhead"><h2>2/21（日） 下鴨・八瀬・貴船</h2></div>
+<div class="day-summary"><strong id="next-21"></strong><span id="done-21"></span></div>
+<div class="weather-day" id="weather-day-21" aria-label="2/21 上午及下午天氣"></div>
+<div class="info morning">貴船排下午早段。京都バス 33 去回兩程都先查，積雪時依運行狀況縮短至本宮。</div>
+<div class="timeline"><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">🚌</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>京都駅前搭市バス 205 系統往下鴨神社方向，下鴨神社前下車。想從南端走可往糺の森入口繞行。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">08:40<span class="range-separator">–</span>09:30</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop stop-static"><article><div class="stop-static-card"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">前往下鴨神社<rt>しもがもじんじゃ</rt></ruby></span><span class="stop-summary-description">從南側走進糺の森，沿參道到樓門。</span></span></div></article></div></div></div><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">🚶</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>參拜後步行約 15–20 分鐘到出町柳駅前。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">09:30<span class="range-separator">–</span>10:35</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop"><article><div class="stop-details"><button type="button" class="stop-toggle" aria-expanded="false"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">下鴨神社<rt>しもがもじんじゃ</rt></ruby></span><span class="stop-summary-description">糺の森、樓門、本殿與御手洗池約 65 分鐘。</span></span><span class="stop-expand-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg></span></button><div hidden class="stop-details-body"><div class="expanded-content"><div class="expanded-checkin"><button type="button" data-stop="3-1" aria-pressed="false">○ 尚未參觀</button><div class="checktime"></div></div></div></div></div></article></div></div></div><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">🚌</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>出町柳駅前搭京都バス 17／特17 往大原，神子ヶ淵下車後步行約 2 分鐘。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">11:15<span class="range-separator">–</span>12:20</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop"><article><div class="stop-details"><button type="button" class="stop-toggle" aria-expanded="false"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">猫猫寺<rt>にゃんにゃんじ</rt></ruby></span><span class="stop-summary-description">貓主題古民家展館，留一小時看襖繪、天井畫與選物。</span></span><span class="stop-expand-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg></span></button><div hidden class="stop-details-body"><div class="expanded-content"><div class="expanded-observe merged-observe"><strong>參觀重點</strong><p>週日一般 11:00 開門。</p></div><div class="expanded-checkin"><button type="button" data-stop="3-2" aria-pressed="false">○ 尚未參觀</button><div class="checktime"></div></div></div></div></div></article></div></div></div><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">🚌</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>神子ヶ淵搭往市區的京都バス，在宝ヶ池下車後走到叡電宝ヶ池駅，換鞍馬行至貴船口。若錯過巴士，可步行約 20 分鐘到八瀬比叡山口搭叡電，於宝ヶ池轉車。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">12:20<span class="range-separator">–</span>13:50</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop stop-static"><article><div class="stop-static-card"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">宝ヶ池轉車・簡單午餐<rt>たからがいけ</rt></ruby></span><span class="stop-summary-description">建議早上先備簡餐，可在合法用餐處或轉車途中吃，留足搭車時間。</span></span></div></article></div></div></div><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">🚌</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>貴船口下車後，走到叡電貴船口駅前搭京都バス 33 到貴船，步行約 5 分鐘。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">14:00<span class="range-separator">–</span>15:40</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop"><article><div class="stop-details"><button type="button" class="stop-toggle" aria-expanded="false"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">貴船神社<rt>きふねじんじゃ</rt></ruby></span><span class="stop-summary-description">先看本宮燈籠石階、水占みくじ，路況及班次許可再走奥宮與結社。</span></span><span class="stop-expand-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg></span></button><div hidden class="stop-details-body"><div class="expanded-content"><div class="expanded-observe merged-observe"><strong>參觀重點</strong><p>冬季本宮通常至 18:00。</p></div><div class="expanded-checkin"><button type="button" data-stop="3-4" aria-pressed="false">○ 尚未參觀</button><div class="checktime"></div></div></div></div></div></article></div></div></div><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">🚆</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>京都バス 33 → 貴船口 → 叡電出町柳 → 京阪至東福寺 → JR 奈良線京都。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">15:40<span class="range-separator">–</span>17:35</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop stop-static"><article><div class="stop-static-card"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">返回京都駅<rt>きょうとえき</rt></ruby></span><span class="stop-summary-description">天黑前離開山區，回京都車站吃晚餐。</span></span></div></article></div></div></div><div class="trip-row trip-place trip-terminal"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stay-card"><div class="stay-symbol">🏨</div><div class="stay-info"><strong>京都駅周邊</strong><p>京都駅周邊，第 4 晚。</p></div></div></div></div></div>
+<details class="day-map" data-date="21"><summary>看當天地圖</summary><div class="map"></div></details>
+</section><section class="panel " id="d22">
+<div class="dayhead"><h2>2/22（一） 伏見稲荷・宇治・難波へ</h2></div>
+<div class="day-summary"><strong id="next-22"></strong><span id="done-22"></span></div>
+<div class="weather-day" id="weather-day-22" aria-label="2/22 上午及下午天氣"></div>
+<div class="info morning">早上退房把行李寄在京都飯店，午后回京都駅取件。</div>
+<div class="timeline"><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">🚆</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>步行到 JR 京都駅。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">07:50<span class="range-separator">–</span>08:15</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop stop-static"><article><div class="stop-static-card"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">京都退房・寄物<rt>きょうと</rt></ruby></span><span class="stop-summary-description">先請飯店保管行李，確認下午可取。替代方案是京都駅置物櫃。</span></span></div></article></div></div></div><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">🚆</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>JR 奈良線普通車 京都 → 稲荷，出站即到。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">08:30<span class="range-separator">–</span>10:05</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop"><article><div class="stop-details"><button type="button" class="stop-toggle" aria-expanded="false"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">伏見稲荷大社<rt>ふしみいなりたいしゃ</rt></ruby></span><span class="stop-summary-description">本殿、千本鳥居、奥社奉拝所來回約 90 分鐘，可走到熊鷹社再折返。</span></span><span class="stop-expand-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg></span></button><div hidden class="stop-details-body"><div class="expanded-content"><div class="expanded-observe merged-observe"><strong>參觀重點</strong><p>若想全登稲荷山，另加約 60–90 分鐘並相應縮短宇治停留。</p></div><div class="expanded-checkin"><button type="button" data-stop="4-1" aria-pressed="false">○ 尚未參觀</button><div class="checktime"></div></div></div></div></div></article></div></div></div><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">🚆</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>JR 奈良線 稲荷 → 宇治，步行約 10–15 分鐘到平等院。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">10:45<span class="range-separator">–</span>12:00</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop"><article><div class="stop-details"><button type="button" class="stop-toggle" aria-expanded="false"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">宇治・平等院<rt>うじ・びょうどういん</rt></ruby></span><span class="stop-summary-description">先看鳳凰堂外觀、池景與鳳翔館。</span></span><span class="stop-expand-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg></span></button><div hidden class="stop-details-body"><div class="expanded-content"><div class="expanded-observe merged-observe"><strong>參觀重點</strong><p>想入鳳凰堂，入園後先領當日場次，再按時段調整午餐。</p></div><div class="expanded-checkin"><button type="button" data-stop="4-2" aria-pressed="false">○ 尚未參觀</button><div class="checktime"></div></div></div></div></div></article></div></div></div><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">🚶</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>步行串連表参道、宇治橋與河畔。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">12:00<span class="range-separator">–</span>14:10</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop"><article><div class="stop-details"><button type="button" class="stop-toggle" aria-expanded="false"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">平等院表参道・宇治川<rt>びょうどういんおもてさんどう・うじがわ</rt></ruby></span><span class="stop-summary-description">午餐、抹茶甜點和河邊散步。</span></span><span class="stop-expand-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg></span></button><div hidden class="stop-details-body"><div class="expanded-content"><div class="expanded-observe merged-observe"><strong>參觀重點</strong><p>走得快再過橋去宇治上神社，返程走回 JR 宇治駅。</p></div><div class="expanded-checkin"><button type="button" data-stop="4-3" aria-pressed="false">○ 尚未參觀</button><div class="checktime"></div></div></div></div></div></article></div></div></div><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">🚆</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>JR 奈良線 宇治 → 京都，取行李後搭 JR 京都線新快速 京都 → 大阪，步行轉 Osaka Metro 御堂筋線 梅田 → なんば。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">14:10<span class="range-separator">–</span>17:15</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop stop-static"><article><div class="stop-static-card"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">京都取行李・移動到難波<rt>きょうと・なんば</rt></ruby></span><span class="stop-summary-description">回京都飯店領行李，再前往大阪飯店辦入住。</span></span></div></article></div></div></div><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">🚶</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>難波飯店步行約 5–15 分鐘。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">17:30<span class="range-separator">–</span>19:00</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop"><article><div class="stop-details"><button type="button" class="stop-toggle" aria-expanded="false"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">道頓堀<rt>どうとんぼり</rt></ruby></span><span class="stop-summary-description">到戎橋和河岸走走，安排大阪燒或章魚燒。</span></span><span class="stop-expand-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg></span></button><div hidden class="stop-details-body"><div class="expanded-content"><div class="expanded-checkin"><button type="button" data-stop="4-5" aria-pressed="false">○ 尚未參觀</button><div class="checktime"></div></div></div></div></div></article></div></div></div><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">🚶</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>從道頓堀步行向北，回飯店可沿商店街走回難波。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">19:00<span class="range-separator">–</span>20:30</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop"><article><div class="stop-details"><button type="button" class="stop-toggle" aria-expanded="false"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">心斎橋筋商店街<rt>しんさいばしすじしょうてんがい</rt></ruby></span><span class="stop-summary-description">由戎橋往北逛到心斎橋。</span></span><span class="stop-expand-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg></span></button><div hidden class="stop-details-body"><div class="expanded-content"><div class="expanded-observe merged-observe"><strong>參觀重點</strong><p>若有指定店家且較早打烊，可先逛再回道頓堀晚餐。</p></div><div class="expanded-checkin"><button type="button" data-stop="4-6" aria-pressed="false">○ 尚未參觀</button><div class="checktime"></div></div></div></div></div></article></div></div></div><div class="trip-row trip-place trip-terminal"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stay-card"><div class="stay-symbol">🏨</div><div class="stay-info"><strong>大阪難波</strong><p>大阪住難波，2/22–2/24 共 2 晚。找南海なんば駅北口／なんばマルイ周邊、步行 5–8 分鐘內。</p></div></div></div></div></div>
+<details class="day-map" data-date="22"><summary>看當天地圖</summary><div class="map"></div></details>
+</section><section class="panel " id="d23">
+<div class="dayhead"><h2>2/23（二） ユニバーサル・スタジオ・ジャパン</h2></div>
+<div class="day-summary"><strong id="next-23"></strong><span id="done-23"></span></div>
+<div class="weather-day" id="weather-day-23" aria-label="2/23 上午及下午天氣"></div>
+<div class="info morning">2/23 是日本天皇誕生日國定假日。建議先買指定日門票，想玩熱門設施再評估 Express Pass。</div>
+<div class="timeline"><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">🚆</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>阪神なんば線 大阪難波 → 西九条，轉 JR ゆめ咲線至ユニバーサルシティ，出站走約 5–10 分鐘。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">06:55<span class="range-separator">–</span>07:45</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop stop-static"><article><div class="stop-static-card"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">難波 → ユニバーサルシティ駅<rt>なんば・ゆにばーさるしてぃえき</rt></ruby></span><span class="stop-summary-description">依官方開園時間調整，目標提前約 60–90 分鐘排隊。</span></span></div></article></div></div></div><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">📍</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>08:00–19:30 是預留時段。以當日官方營業時間和入場規則為準。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">08:00<span class="range-separator">–</span>19:30</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop"><article><div class="stop-details"><button type="button" class="stop-toggle" aria-expanded="false"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">ユニバーサル・スタジオ・ジャパン<rt>ゆにばーさる・すたじお・じゃぱん</rt></ruby></span><span class="stop-summary-description">全天留給園區。</span></span><span class="stop-expand-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg></span></button><div hidden class="stop-details-body"><div class="expanded-content"><div class="expanded-observe merged-observe"><strong>參觀重點</strong><p>進園後先確認官方 App 的區域入場／整理券規則。午餐可避開 12:00 左右，晚餐視閉園時間安排。</p></div><div class="expanded-checkin"><button type="button" data-stop="5-1" aria-pressed="false">○ 尚未參觀</button><div class="checktime"></div></div></div></div></div></article></div></div></div><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">🚆</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>JR ゆめ咲線 → 西九条 → 阪神なんば線 大阪難波。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">19:30<span class="range-separator">–</span>20:30</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop stop-static"><article><div class="stop-static-card"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">返回難波<rt>なんば</rt></ruby></span><span class="stop-summary-description">在 Universal Citywalk 用餐或回難波吃。</span></span></div></article></div></div></div><div class="trip-row trip-place trip-terminal"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stay-card"><div class="stay-symbol">🏨</div><div class="stay-info"><strong>大阪難波</strong><p>大阪難波，第 2 晚。</p></div></div></div></div></div>
+<details class="day-map" data-date="23"><summary>看當天地圖</summary><div class="map"></div></details>
+</section><section class="panel " id="d24">
+<div class="dayhead"><h2>2/24（三） 難波出發・關西機場返台</h2></div>
+<div class="day-summary"><strong id="next-24"></strong><span id="done-24"></span></div>
+<div class="weather-day" id="weather-day-24" aria-label="2/24 上午及下午天氣"></div>
+<div class="info morning">15:25 關西起飛，17:55 抵達桃園。按截圖的方案，Peach 手提 1 件 7 公斤、託運 20 公斤，請以正式訂單確認。</div>
+<div class="timeline"><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">📍</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>10:45 左右往南海なんば駅。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">08:45<span class="range-separator">–</span>10:45</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop stop-static"><article><div class="stop-static-card"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">難波早餐・退房<rt>なんば</rt></ruby></span><span class="stop-summary-description">吃早餐、整理行李。可短逛飯店附近，把購物時間留在市區，以免壓縮搭機緩衝。</span></span></div></article></div></div></div><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">📍</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>南海なんば → 関西空港，可搭空港急行或特急ラピート。到站朝 Aeroplaza 方向，從 1F 搭免費接駁至第 2 ターミナル。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">11:10<span class="range-separator">–</span>12:35</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop stop-static"><article><div class="stop-static-card"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">南海電車・第二航廈<rt>なんかいでんしゃ・だいにたーみなる</rt></ruby></span><span class="stop-summary-description">抓 11:10 前後搭車，目標 12:35 前抵達 Peach 第二航廈，距起飛約 2 小時 50 分鐘。</span></span></div></article></div></div></div><div class="trip-row trip-travel"><div class="trip-clock"></div><div class="trip-axis"><span class="trip-mode" aria-hidden="true">✈️</span></div><div class="trip-main"><div class="trip-travel-copy"><strong>關西 15:25 起飛 → 桃園 17:55（台灣時間）。</strong></div></div></div><div class="trip-row trip-place"><div class="trip-clock">12:35<span class="range-separator">–</span>15:25</div><div class="trip-axis"><span class="trip-dot"></span></div><div class="trip-main"><div class="stop compact-stop stop-static"><article><div class="stop-static-card"><span class="stop-summary-copy"><span class="stop-title"><ruby lang="ja">Peach 報到・起飛<rt>ぴーち</rt></ruby></span><span class="stop-summary-description">託運行李、安檢、出境後到登機門。Peach 國際線使用第 2 ターミナル。</span></span></div></article></div></div></div></div>
+<details class="day-map" data-date="24"><summary>看當天地圖</summary><div class="map"></div></details>
 </section>
-<nav id="dates" aria-label="依日期切換行程"></nav>
-<section id="day" aria-labelledby="day-title" aria-live="polite"></section>
 <details class="refs">
  <summary>交通與景點官方資訊</summary>
  <ul>
@@ -75,130 +418,200 @@ a{color:#285945}
   <li><a href="https://www.byodoin.or.jp/ch2/guide/">平等院</a>、<a href="https://www.usj.co.jp/web/en/us/park-guide/schedule/park-hour/">USJ 營業時間</a></li>
  </ul>
 </details>
-<p class="map-note">行程時間為日本當地時間，航班起訖採各地時間。交通時段含候車或步行。地圖定位為概略點位。打卡只存在目前的瀏覽器。</p>
-</main>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
-<script>
-const days = [{"title": "京都到著・御所西から北野へ", "hotel": "京都駅 徒步 5–8 分鐘，京都塔側（烏丸口）優先。2/18–2/22 住同一家，共 4 晚。", "note": "班機若延誤，先保北野天満宮和晴明神社的授與時間，開門較晚的護王神社可移到最後參拜。", "location": [35.02, 135.75], "stops": [{"start": "11:00", "end": "12:25", "title": "関西国際空港", "reading": "かんさいこくさいくうこう", "description": "VietJet 07:30 桃園起飛，11:00 抵達關西。下機後預留約 85 分鐘辦入境及走到駅。去程手提 7 公斤，無免費託運。", "route": "第 1 ターミナル → 步行至 JR 関西空港駅。航廈請以機票與航空公司通知為準。", "location": [34.435, 135.244]}, {"start": "12:25", "end": "14:15", "title": "京都駅・寄放行李", "reading": "きょうとえき", "description": "搭上合適班次後直達京都。到站先寄放行李並吃簡單午餐。", "route": "JR 特急はるか 関西空港 → 京都，車程約 75–85 分鐘，此段已含候車及寄物時間。", "location": [34.986, 135.758]}, {"start": "14:35", "end": "15:00", "title": "護王神社", "reading": "ごおうじんじゃ", "description": "看狛豬與足腰守護相關的奉納，留 25 分鐘參拜與買御守。", "route": "地下鉄烏丸線 京都 → 丸太町，步行約 7–10 分鐘。", "location": [35.024, 135.759]}, {"start": "15:20", "end": "15:45", "title": "晴明神社", "reading": "せいめいじんじゃ", "description": "看五芒星、晴明井和厄除桃。一般參拜至 17:00，授與所至 16:30。", "route": "從護王神社步行約 18–22 分鐘。", "location": [35.0286, 135.7513]}, {"start": "16:05", "end": "16:50", "title": "北野天満宮", "reading": "きたのてんまんぐう", "description": "沿樓門、三光門到本殿，看撫牛。有梅花可順道賞花，梅苑如要入場須看當日開放及最後受付。境內一般 17:00 關門。", "route": "走到今出川大宮，搭市バス 203 系統往北野天満宮・西大路四条方向，北野天満宮前下車。班距拉長時可直接步行約 25 分鐘。", "location": [35.0312, 135.7352]}, {"start": "17:10", "end": "18:00", "title": "返回京都駅", "reading": "きょうとえき", "description": "入住，晚餐可就近在京都駅或ポルタ解決。", "route": "北野天満宮前搭市バス 50 系統往京都駅前，預留 40–50 分鐘。", "location": null}]}, {"title": "岡崎・南禅寺・祇園", "hotel": "京都駅周邊，第 2 晚。", "note": "上午由北往南走，下午從三条沿鴨川往祇園。", "location": [35.014, 135.779], "stops": [{"start": "08:40", "end": "09:25", "title": "前往岡崎", "reading": "おかざき", "description": "早餐後從飯店出發。", "route": "京都駅前搭市バス 5 系統往岩倉方向，東天王町下車後步行約 4–6 分鐘。", "location": null}, {"start": "09:25", "end": "10:00", "title": "岡崎神社", "reading": "おかざきじんじゃ", "description": "看兔子石像、兔籤及子授けうさぎ。", "route": "東天王町下車後步行。", "location": [35.0179, 135.7887]}, {"start": "10:15", "end": "10:45", "title": "大豊神社", "reading": "おおとよじんじゃ", "description": "沿哲学の道南段走到入口，看大国社前的狛鼠，園內路段短。", "route": "從岡崎神社步行約 15 分鐘。", "location": [35.0193, 135.7942]}, {"start": "11:00", "end": "12:25", "title": "南禅寺", "reading": "なんぜんじ", "description": "安排水路閣與方丈庭園，想登三門可調整兩處付費區的停留時間。", "route": "沿哲学の道南段走約 15 分鐘。", "location": [35.0112, 135.7944]}, {"start": "12:25", "end": "13:35", "title": "蹴上・岡崎午餐", "reading": "けあげ・おかざき", "description": "在南禅寺門前或蹴上附近吃午餐，預留候位。", "route": "步行約 5–15 分鐘。", "location": null}, {"start": "14:00", "end": "14:30", "title": "檀王法林寺", "reading": "だんのうほうりんじ", "description": "三条大橋旁的淨土宗寺院，看看黑貓與主夜神的信仰。以境內參拜為主，堂內開放或授與品依現場。", "route": "地下鉄東西線 蹴上 → 三条京阪，出站後步行約 2–4 分鐘。", "location": [35.0095, 135.773]}, {"start": "14:55", "end": "15:40", "title": "安井金比羅宮", "reading": "やすいこんぴらぐう", "description": "看縁切り縁結び碑，若想穿碑及奉納，保留排隊時間。授與所可抓 17:30 前。", "route": "從三条沿鴨川或花見小路往南走，約 20–25 分鐘。", "location": [35.0006, 135.7757]}, {"start": "15:40", "end": "17:30", "title": "祇園散步・返回京都駅", "reading": "ぎおん", "description": "時間充裕可走花見小路，想早點回飯店也可以。", "route": "從祇園或東山安井搭市バス 206 系統往京都駅，預留約 30–45 分鐘。", "location": null}]}, {"title": "美山かやぶきの里", "hotel": "京都駅周邊，第 3 晚。", "note": "下列班次取自現行週六表供規劃。出發前確認 2/20 的冬季運行與積雪，先存好回程班次。", "location": [35.313, 135.623], "stops": [{"start": "08:53", "end": "10:10", "title": "京都駅 → 日吉駅", "reading": "きょうとえき・ひよしえき", "description": "08:53 由京都出發，現行表約 09:54 抵達日吉，接 10:10 市營巴士。", "route": "JR 嵯峨野線往園部・日吉，抵園部按當班資訊轉車。建議 08:35 前到京都駅月台。", "location": [35.164, 135.503]}, {"start": "10:10", "end": "11:06", "title": "南丹市営バス", "reading": "なんたんしえいばす", "description": "搭往美山町自然文化村方向，在「北（かやぶきの里）」下車。上車告知司機站名，帶現金，車資先付。", "route": "日吉駅 → 北（かやぶきの里），現行週六表約 56 分鐘。", "location": null}, {"start": "11:06", "end": "12:10", "title": "美山かやぶきの里", "reading": "みやまかやぶきのさと", "description": "從巴士站沿紅郵筒走入聚落，上坡回望整排茅葺屋頂。沿公共道路走，部分房屋仍有人居住。", "route": "在「北」下車後步行。", "location": [35.312, 135.622]}, {"start": "12:10", "end": "13:10", "title": "美山午餐", "reading": "みやま", "description": "在聚落入口附近用餐。冬季營業依店家公告，出發前可在京都先買簡單備用午餐。", "route": "聚落內步行。", "location": null}, {"start": "13:10", "end": "14:50", "title": "聚落散步・美山民俗資料館", "reading": "みやまみんぞくしりょうかん", "description": "資料館若開放可看茅葺民家的室內結構。路面積雪時縮短上坡段，提早回站等車。", "route": "14:50 前到「北」往日吉方向的站牌。", "location": null}, {"start": "15:01", "end": "16:53", "title": "北 → 日吉駅 → 京都駅", "reading": "きた・ひよしえき・きょうとえき", "description": "15:01 回程搭車，15:47 到日吉，16:05 搭 JR、16:53 到京都。錯過可搭 15:51，約 17:53 回京都。", "route": "日吉搭 JR 經園部回京都。行程依 2026 現行週六時刻表規劃。", "location": null}]}, {"title": "下鴨・八瀬・貴船", "hotel": "京都駅周邊，第 4 晚。", "note": "貴船排下午早段。京都バス 33 去回兩程都先查，積雪時依運行狀況縮短至本宮。", "location": [35.1, 135.79], "stops": [{"start": "08:40", "end": "09:30", "title": "前往下鴨神社", "reading": "しもがもじんじゃ", "description": "從南側走進糺の森，沿參道到樓門。", "route": "京都駅前搭市バス 205 系統往下鴨神社方向，下鴨神社前下車。想從南端走可往糺の森入口繞行。", "location": null}, {"start": "09:30", "end": "10:35", "title": "下鴨神社", "reading": "しもがもじんじゃ", "description": "糺の森、樓門、本殿與御手洗池約 65 分鐘。", "route": "參拜後步行約 15–20 分鐘到出町柳駅前。", "location": [35.0391, 135.773]}, {"start": "11:15", "end": "12:20", "title": "猫猫寺", "reading": "にゃんにゃんじ", "description": "貓主題古民家展館，留一小時看襖繪、天井畫與選物。週日一般 11:00 開門。", "route": "出町柳駅前搭京都バス 17／特17 往大原，神子ヶ淵下車後步行約 2 分鐘。", "location": [35.074, 135.81]}, {"start": "12:20", "end": "13:50", "title": "宝ヶ池轉車・簡單午餐", "reading": "たからがいけ", "description": "建議早上先備簡餐，可在合法用餐處或轉車途中吃，留足搭車時間。", "route": "神子ヶ淵搭往市區的京都バス，在宝ヶ池下車後走到叡電宝ヶ池駅，換鞍馬行至貴船口。若錯過巴士，可步行約 20 分鐘到八瀬比叡山口搭叡電，於宝ヶ池轉車。", "location": null}, {"start": "14:00", "end": "15:40", "title": "貴船神社", "reading": "きふねじんじゃ", "description": "先看本宮燈籠石階、水占みくじ，路況及班次許可再走奥宮與結社。冬季本宮通常至 18:00。", "route": "貴船口下車後，走到叡電貴船口駅前搭京都バス 33 到貴船，步行約 5 分鐘。", "location": [35.1216, 135.7635]}, {"start": "15:40", "end": "17:35", "title": "返回京都駅", "reading": "きょうとえき", "description": "天黑前離開山區，回京都車站吃晚餐。", "route": "京都バス 33 → 貴船口 → 叡電出町柳 → 京阪至東福寺 → JR 奈良線京都。", "location": null}]}, {"title": "伏見稲荷・宇治・難波へ", "hotel": "大阪住難波，2/22–2/24 共 2 晚。找南海なんば駅北口／なんばマルイ周邊、步行 5–8 分鐘內。", "note": "早上退房把行李寄在京都飯店，午后回京都駅取件。", "location": [34.935, 135.794], "stops": [{"start": "07:50", "end": "08:15", "title": "京都退房・寄物", "reading": "きょうと", "description": "先請飯店保管行李，確認下午可取。替代方案是京都駅置物櫃。", "route": "步行到 JR 京都駅。", "location": null}, {"start": "08:30", "end": "10:05", "title": "伏見稲荷大社", "reading": "ふしみいなりたいしゃ", "description": "本殿、千本鳥居、奥社奉拝所來回約 90 分鐘，可走到熊鷹社再折返。若想全登稲荷山，另加約 60–90 分鐘並相應縮短宇治停留。", "route": "JR 奈良線普通車 京都 → 稲荷，出站即到。", "location": [34.9672, 135.7727]}, {"start": "10:45", "end": "12:00", "title": "宇治・平等院", "reading": "うじ・びょうどういん", "description": "先看鳳凰堂外觀、池景與鳳翔館。想入鳳凰堂，入園後先領當日場次，再按時段調整午餐。", "route": "JR 奈良線 稲荷 → 宇治，步行約 10–15 分鐘到平等院。", "location": [34.8893, 135.8077]}, {"start": "12:00", "end": "14:10", "title": "平等院表参道・宇治川", "reading": "びょうどういんおもてさんどう・うじがわ", "description": "午餐、抹茶甜點和河邊散步。走得快再過橋去宇治上神社，返程走回 JR 宇治駅。", "route": "步行串連表参道、宇治橋與河畔。", "location": [34.892, 135.806]}, {"start": "14:10", "end": "17:15", "title": "京都取行李・移動到難波", "reading": "きょうと・なんば", "description": "回京都飯店領行李，再前往大阪飯店辦入住。", "route": "JR 奈良線 宇治 → 京都，取行李後搭 JR 京都線新快速 京都 → 大阪，步行轉 Osaka Metro 御堂筋線 梅田 → なんば。", "location": null}, {"start": "17:30", "end": "19:00", "title": "道頓堀", "reading": "どうとんぼり", "description": "到戎橋和河岸走走，安排大阪燒或章魚燒。", "route": "難波飯店步行約 5–15 分鐘。", "location": [34.6687, 135.5012]}, {"start": "19:00", "end": "20:30", "title": "心斎橋筋商店街", "reading": "しんさいばしすじしょうてんがい", "description": "由戎橋往北逛到心斎橋。若有指定店家且較早打烊，可先逛再回道頓堀晚餐。", "route": "從道頓堀步行向北，回飯店可沿商店街走回難波。", "location": [34.6742, 135.5013]}]}, {"title": "ユニバーサル・スタジオ・ジャパン", "hotel": "大阪難波，第 2 晚。", "note": "2/23 是日本天皇誕生日國定假日。建議先買指定日門票，想玩熱門設施再評估 Express Pass。", "location": [34.665, 135.432], "stops": [{"start": "06:55", "end": "07:45", "title": "難波 → ユニバーサルシティ駅", "reading": "なんば・ゆにばーさるしてぃえき", "description": "依官方開園時間調整，目標提前約 60–90 分鐘排隊。", "route": "阪神なんば線 大阪難波 → 西九条，轉 JR ゆめ咲線至ユニバーサルシティ，出站走約 5–10 分鐘。", "location": [34.6677, 135.4382]}, {"start": "08:00", "end": "19:30", "title": "ユニバーサル・スタジオ・ジャパン", "reading": "ゆにばーさる・すたじお・じゃぱん", "description": "全天留給園區。進園後先確認官方 App 的區域入場／整理券規則。午餐可避開 12:00 左右，晚餐視閉園時間安排。", "route": "08:00–19:30 是預留時段。以當日官方營業時間和入場規則為準。", "location": [34.6654, 135.4323]}, {"start": "19:30", "end": "20:30", "title": "返回難波", "reading": "なんば", "description": "在 Universal Citywalk 用餐或回難波吃。", "route": "JR ゆめ咲線 → 西九条 → 阪神なんば線 大阪難波。", "location": null}]}, {"title": "難波出發・關西機場返台", "hotel": "今日退房。", "note": "15:25 關西起飛，17:55 抵達桃園。按截圖的方案，Peach 手提 1 件 7 公斤、託運 20 公斤，請以正式訂單確認。", "location": [34.429, 135.232], "stops": [{"start": "08:45", "end": "10:45", "title": "難波早餐・退房", "reading": "なんば", "description": "吃早餐、整理行李。可短逛飯店附近，把購物時間留在市區，以免壓縮搭機緩衝。", "route": "10:45 左右往南海なんば駅。", "location": null}, {"start": "11:10", "end": "12:35", "title": "南海電車・第二航廈", "reading": "なんかいでんしゃ・だいにたーみなる", "description": "抓 11:10 前後搭車，目標 12:35 前抵達 Peach 第二航廈，距起飛約 2 小時 50 分鐘。", "route": "南海なんば → 関西空港，可搭空港急行或特急ラピート。到站朝 Aeroplaza 方向，從 1F 搭免費接駁至第 2 ターミナル。", "location": [34.426, 135.231]}, {"start": "12:35", "end": "15:25", "title": "Peach 報到・起飛", "reading": "ぴーち", "description": "託運行李、安檢、出境後到登機門。Peach 國際線使用第 2 ターミナル。", "route": "關西 15:25 起飛 → 桃園 17:55（台灣時間）。", "location": null}]}];
-const weekdays = ['四','五','六','日','一','二','三'];
-const nav = document.querySelector('#dates');
-const panel = document.querySelector('#day');
+<small>交通及參觀時段以日本當地時間表示。打卡紀錄只存在此瀏覽器。</small>
+</main><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script><script>
+const mapPoints={"18": [["関西国際空港", 34.435, 135.244], ["京都駅・寄放行李", 34.986, 135.758], ["護王神社", 35.024, 135.759], ["晴明神社", 35.0286, 135.7513], ["北野天満宮", 35.0312, 135.7352]], "19": [["岡崎神社", 35.0179, 135.7887], ["大豊神社", 35.0193, 135.7942], ["南禅寺", 35.0112, 135.7944], ["檀王法林寺", 35.0095, 135.773], ["安井金比羅宮", 35.0006, 135.7757]], "20": [["京都駅 → 日吉駅", 35.164, 135.503], ["美山かやぶきの里", 35.312, 135.622]], "21": [["下鴨神社", 35.0391, 135.773], ["猫猫寺", 35.074, 135.81], ["貴船神社", 35.1216, 135.7635]], "22": [["伏見稲荷大社", 34.9672, 135.7727], ["宇治・平等院", 34.8893, 135.8077], ["平等院表参道・宇治川", 34.892, 135.806], ["道頓堀", 34.6687, 135.5012], ["心斎橋筋商店街", 34.6742, 135.5013]], "23": [["難波 → ユニバーサルシティ駅", 34.6677, 135.4382], ["ユニバーサル・スタジオ・ジャパン", 34.6654, 135.4323]], "24": [["南海電車・第二航廈", 34.426, 135.231]]};
+const visitStops=[["0-2", 18, "護王神社"], ["0-3", 18, "晴明神社"], ["0-4", 18, "北野天満宮"], ["1-1", 19, "岡崎神社"], ["1-2", 19, "大豊神社"], ["1-3", 19, "南禅寺"], ["1-5", 19, "檀王法林寺"], ["1-6", 19, "安井金比羅宮"], ["2-2", 20, "美山かやぶきの里"], ["3-1", 21, "下鴨神社"], ["3-2", 21, "猫猫寺"], ["3-4", 21, "貴船神社"], ["4-1", 22, "伏見稲荷大社"], ["4-2", 22, "宇治・平等院"], ["4-3", 22, "平等院表参道・宇治川"], ["4-5", 22, "道頓堀"], ["4-6", 22, "心斎橋筋商店街"], ["5-1", 23, "ユニバーサル・スタジオ・ジャパン"]];
 const visitKey = 'kyoto-osaka-2027-visits';
 let checked = {};
 try { checked = JSON.parse(localStorage.getItem(visitKey)) || {}; } catch {}
-let active = 0;
-let map;
-const weatherCache = new Map();
+const timeFormat = new Intl.DateTimeFormat('zh-TW', {
+  timeZone: 'Asia/Tokyo', year:'numeric', month:'2-digit', day:'2-digit',
+  hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23'
+});
+const buttons = [...document.querySelectorAll('.tabs button')];
 
-const dayButtons = days.map((_, index) => {
-  const button = document.createElement('button');
-  button.textContent = '2/' + (18 + index);
-  button.setAttribute('aria-controls', 'day');
-  button.addEventListener('click', () => selectDay(index, true));
-  nav.append(button);
-  return button;
+function update() {
+  for (const button of document.querySelectorAll('[data-stop]')) {
+    const iso = checked[button.dataset.stop];
+    button.classList.toggle('checked', Boolean(iso));
+    button.setAttribute('aria-pressed', String(Boolean(iso)));
+    button.textContent = iso ? '✓ 已參觀' : '○ 尚未參觀';
+    button.nextElementSibling.textContent = iso ? timeFormat.format(new Date(iso)) : '';
+  }
+  const completed = visitStops.filter(([key]) => checked[key]).length;
+  document.querySelector('#progressText').textContent = `${completed} / ${visitStops.length} 已參觀`;
+  document.querySelector('#progressBar').style.width = 100 * completed / visitStops.length + '%';
+  for (const tab of buttons) {
+    const day = Number(tab.dataset.tab.slice(1));
+    const relevant = visitStops.filter(([,date]) => date === day);
+    document.querySelector('#next-' + day).textContent = relevant.find(([key]) => !checked[key])?.[2] || '';
+    document.querySelector('#done-' + day).textContent = relevant.length ? `${relevant.filter(([key]) => checked[key]).length} / ${relevant.length}` : '';
+  }
+}
+
+function saveChecks() {
+  try { localStorage.setItem(visitKey, JSON.stringify(checked)); } catch {}
+  update();
+}
+
+function records() {
+  return visitStops.filter(([key]) => checked[key])
+    .sort(([a],[b]) => checked[a].localeCompare(checked[b]))
+    .map(([key,day,title]) => [`2027/02/${day}`,title,timeFormat.format(new Date(checked[key])),checked[key]]);
+}
+
+function exportVisits() {
+  const rows = [['行程日期','景點','日本時間','ISO 時間'],...records()];
+  const csv = rows.map(row => row.map(cell => '"' + cell.replaceAll('"','""') + '"').join(',')).join('\r\n');
+  const url = URL.createObjectURL(new Blob(['\uFEFF', csv], {type:'text/csv;charset=utf-8'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'kyoto-osaka-2027-visits.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function copyVisits() {
+  const data = records().map(([,name,time]) => `${time}　${name}`).join('\n') || '尚無打卡紀錄';
+  try {
+    await navigator.clipboard.writeText(data);
+    alert('已複製打卡紀錄');
+  } catch { prompt('複製打卡紀錄', data); }
+}
+
+function resetChecks() {
+  if (!confirm('確定清除此瀏覽器的打卡紀錄？')) return;
+  checked = {};
+  saveChecks();
+}
+
+document.addEventListener('click', event => {
+  const toggle = event.target.closest('.stop-toggle');
+  if (toggle) {
+    const expanded = toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', String(expanded));
+    toggle.nextElementSibling.hidden = !expanded;
+    toggle.parentElement.classList.toggle('is-open', expanded);
+  }
+  const visit = event.target.closest('[data-stop]');
+  if (visit) {
+    const key = visit.dataset.stop;
+    if (checked[key]) delete checked[key];
+    else checked[key] = new Date().toISOString();
+    saveChecks();
+  }
 });
 
-function selectDay(index, scroll) {
-  if (index < 0 || index >= days.length) return;
-  if (map) { map.remove(); map = undefined; }
-  active = index;
-  const day = days[index];
-  dayButtons.forEach((button, i) => {
-    if (i === index) button.setAttribute('aria-current', 'date');
+function showTab(id) {
+  for (const button of buttons) {
+    const active = button.dataset.tab === id;
+    button.classList.toggle('active', active);
+    if (active) button.setAttribute('aria-current','date');
     else button.removeAttribute('aria-current');
-  });
-  panel.innerHTML = `
-    <h2 id="day-title">2/${18 + index}（${weekdays[index]}） ${day.title}</h2>
-    <p class="weather" id="forecast"></p>
-    <p class="hotel"><b>住宿</b>　${day.hotel}</p>
-    <p class="note">${day.note}</p>
-    <details id="day-map"><summary>看當天地圖</summary><div class="map"></div><p class="map-note">景點與交通節點</p></details>
-    <div class="timeline">${day.stops.map((stop, i) => `
-      <div class="stop"><article>
-        <div class="time">${stop.start}–${stop.end}</div>
-        <h3><span class="reading" lang="ja">${stop.reading}</span><span lang="ja">${stop.title}</span></h3>
-        <p class="description">${stop.description}</p>
-        <p class="route">🚆 ${stop.route}</p>
-        ${stop.location ? `<button class="check" data-stop="${i}" aria-pressed="false">打卡</button>` : ''}
-      </article></div>`).join('')}</div>`;
-  const mapDetails = panel.querySelector('#day-map');
-  mapDetails.addEventListener('toggle', () => {
-    if (!mapDetails.open || !mapDetails.isConnected) return;
+  }
+  for (const panel of document.querySelectorAll('.panel')) {
+    panel.classList.toggle('active', panel.id === id);
+  }
+  window.scrollTo({top:0,behavior:'instant'});
+}
+
+for (const button of buttons) button.addEventListener('click', () => showTab(button.dataset.tab));
+for (const details of document.querySelectorAll('.day-map')) {
+  let map;
+  details.addEventListener('toggle', () => {
+    if (!details.open) return;
     if (map) { map.invalidateSize(); return; }
-    const container = mapDetails.querySelector('.map');
+    const container = details.querySelector('.map');
     if (!window.L) { container.textContent = '地圖暫時無法載入'; return; }
+    container.textContent = '';
     map = L.map(container, {scrollWheelZoom:false});
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(map);
-    const points = day.stops.filter(stop => stop.location);
-    for (const stop of points) L.marker(stop.location).addTo(map).bindPopup(stop.title);
-    map.fitBounds(points.map(stop => stop.location), {padding:[24,24],maxZoom:15});
+    const points = mapPoints[details.dataset.date];
+    for (const [name, lat, lon] of points) L.marker([lat,lon]).addTo(map).bindPopup(name);
+    map.fitBounds(points.map(([,lat,lon]) => [lat,lon]), {padding:[24,24],maxZoom:15});
   });
-  panel.querySelectorAll('.check').forEach(button => {
-    const key = index + '-' + button.dataset.stop;
-    const update = () => {
-      button.setAttribute('aria-pressed', String(Boolean(checked[key])));
-      button.textContent = checked[key] ? '✓ 已打卡 ' + new Intl.DateTimeFormat('zh-TW', {timeZone:'Asia/Tokyo', hour:'2-digit', minute:'2-digit', hourCycle:'h23'}).format(new Date(checked[key])) : '打卡';
-    };
-    update();
-    button.addEventListener('click', () => {
-      if (checked[key]) delete checked[key];
-      else checked[key] = new Date().toISOString();
-      try { localStorage.setItem(visitKey, JSON.stringify(checked)); } catch {}
-      update();
-    });
+}
+
+const weatherLocations = {
+  kyoto:{name:'京都',lat:35.02,lon:135.76}, airport:{name:'關西空港',lat:34.43,lon:135.24},
+  miyama:{name:'美山',lat:35.313,lon:135.623}, kifune:{name:'貴船',lat:35.12,lon:135.76},
+  uji:{name:'宇治',lat:34.89,lon:135.81}, osaka:{name:'大阪',lat:34.67,lon:135.50}
+};
+const weatherSchedule = {
+  18:[['airport',6,12],['kyoto',12,18]], 19:[['kyoto',6,12],['kyoto',12,18]],
+  20:[['miyama',6,12],['miyama',12,18]], 21:[['kyoto',6,12],['kifune',12,18]],
+  22:[['uji',6,12],['osaka',12,18]], 23:[['osaka',6,12],['osaka',12,18]],
+  24:[['osaka',6,12],['airport',12,18]]
+};
+update();
+
+function weatherIcon(code){if(code===0)return '☀️';if([1,2].includes(code))return '🌤️';if(code===3)return '☁️';if([45,48].includes(code))return '🌫️';if([51,53,55,56,57].includes(code))return '🌦️';if([61,63,65,66,67,80,81,82].includes(code))return '🌧️';if([71,73,75,77,85,86].includes(code))return '🌨️';if([95,96,99].includes(code))return '⛈️';return '🌤️'}
+function weatherDescription(code){if(code===0)return '晴';if([1,2].includes(code))return '晴時多雲';if(code===3)return '陰';if([45,48].includes(code))return '霧';if([51,53,55,56,57].includes(code))return '毛毛雨';if([61,63,65,66,67].includes(code))return '降雨';if([80,81,82].includes(code))return '陣雨';if([71,73,75,77,85,86].includes(code))return '雪';if([95,96,99].includes(code))return '雷雨';return '天氣變化'}
+function forecastPeriod(hourly,date,from,to){
+ const ix=hourly.time.map((t,i)=>t.startsWith(date)&&Number(t.slice(11,13))>=from&&Number(t.slice(11,13))<to?i:-1).filter(i=>i>=0);
+ if(!ix.length)return null;
+ const values=k=>ix.map(i=>hourly[k]?.[i]).filter(v=>typeof v==='number');
+ const temps=values('temperature_2m'),rain=values('precipitation_probability'),winds=values('wind_speed_10m'),codes=values('weather_code');
+ if(!temps.length)return null;
+ const codeCounts={};codes.forEach(c=>codeCounts[c]=(codeCounts[c]||0)+1);const code=Number(Object.keys(codeCounts).sort((a,b)=>codeCounts[b]-codeCounts[a])[0]||0);
+ return {code,min:Math.round(Math.min(...temps)),max:Math.round(Math.max(...temps)),rain:rain.length?Math.round(Math.max(...rain)):null,wind:winds.length?Math.round(Math.max(...winds)):null};
+}
+async function loadDailyWeather(){
+ const cache={};
+ const now = new Date();
+ const forecastStart = Date.UTC(2027, 1, 18);
+ const withinRange = Math.abs(forecastStart - now.getTime()) <= 16 * 86400000;
+ if(withinRange) await Promise.all(Object.entries(weatherLocations).map(async ([key,p])=>{
+  try{const url=new URL('https://api.open-meteo.com/v1/forecast');url.search=new URLSearchParams({latitude:String(p.lat),longitude:String(p.lon),hourly:'temperature_2m,precipitation_probability,weather_code,wind_speed_10m',timezone:'Asia/Tokyo',forecast_days:'16'}).toString();
+   const res=await fetch(url.toString(), {signal:AbortSignal.timeout(8000)});if(!res.ok)throw Error('HTTP '+res.status);cache[key]=(await res.json()).hourly;
+  }catch(e){cache[key]=null}
+ }));
+ for(const [day,periods] of Object.entries(weatherSchedule)){
+  const container=document.getElementById('weather-day-'+day);if(!container)continue;const date='2027-02-'+day;
+  const cards=periods.map(([key,start,end],idx)=>{const place=weatherLocations[key],forecast=cache[key]&&forecastPeriod(cache[key],date,start,end);
+   const heading=(idx===0?'上午':'下午')+' · '+place.name;
+   if(!forecast)return '<article class="weather-period"><h3>'+heading+'</h3><div class="weather-details">尚無可用預報，請稍後再查看</div></article>';
+   return '<article class="weather-period"><h3>'+heading+' <span style="font-weight:400;color:#77877d">'+start+':00–'+end+':00</span></h3><div class="weather-summary">'+weatherIcon(forecast.code)+' '+weatherDescription(forecast.code)+' · '+forecast.min+'–'+forecast.max+'°C</div><div class="weather-details">☔ 降雨機率最高 '+(forecast.rain===null?'—':forecast.rain+'%')+'　💨 風速最高 '+(forecast.wind===null?'—':forecast.wind+' km/h')+'</div></article>';
   });
-  showForecast(index, panel.querySelector('#forecast'));
-  if (scroll) window.scrollTo(0, 0);
+  container.innerHTML=cards.join('');
+ }
 }
 
-async function getForecast(index, date) {
-  const [latitude, longitude] = days[index].location;
-  const params = new URLSearchParams({latitude, longitude, timezone:'Asia/Tokyo',
-    hourly:'temperature_2m,precipitation_probability', start_date:date, end_date:date});
-  const response = await fetch('https://api.open-meteo.com/v1/forecast?' + params, {signal:AbortSignal.timeout(8000)});
-  if (!response.ok) throw Error('forecast unavailable');
-  const {hourly} = await response.json();
-  return [[6,12,'上午'],[12,18,'下午']].map(([from,to,label]) => {
-    const temperatures = hourly.temperature_2m.slice(from,to).filter(Number.isFinite);
-    const rain = hourly.precipitation_probability.slice(from,to).filter(Number.isFinite);
-    if (!temperatures.length || !rain.length) return label + '暫無資料';
-    return label + ' ' + Math.round(Math.min(...temperatures)) + '–' + Math.round(Math.max(...temperatures)) + '°C／降雨最高 ' + Math.max(...rain) + '%';
-  }).join('　');
-}
+/* Horizontal day navigation; leave vertical scrolling and interactive controls alone. */
+(()=>{
+ const days=Array.from(document.querySelectorAll('.tabs button'), button=>button.dataset.tab);
+ let start=null;
+ document.addEventListener('touchstart',e=>{
+  start=null;
+  if(!matchMedia('(max-width: 767px)').matches||e.touches.length!==1)return;
+  const panel=e.target.closest('.panel.active');
+  if(!panel||!days.includes(panel.id)||e.target.closest('.map,button,a,summary,input,select,textarea,[contenteditable]'))return;
+  const t=e.touches[0];
+  if(t.clientX<24||t.clientX>innerWidth-24)return;
+  start={x:t.clientX,y:t.clientY,id:panel.id};
+ },{passive:true});
+ document.addEventListener('touchmove',e=>{
+  if(!start)return;
+  if(e.touches.length!==1){start=null;return}
+  const t=e.touches[0],dx=Math.abs(t.clientX-start.x),dy=Math.abs(t.clientY-start.y);
+  if(dy>18&&dy>dx)start=null;
+ },{passive:true});
+ document.addEventListener('touchcancel',()=>{start=null},{passive:true});
+ document.addEventListener('touchend',e=>{
+  const origin=start;start=null;
+  if(!origin||e.touches.length||!e.changedTouches.length)return;
+  const t=e.changedTouches[0],dx=t.clientX-origin.x,dy=t.clientY-origin.y;
+  if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.7)return;
+  if(!document.getElementById(origin.id)?.classList.contains('active'))return;
+  const next=days[days.indexOf(origin.id)+(dx<0?1:-1)];
+  if(next)showTab(next);
+ },{passive:true});
+})();
 
-async function showForecast(index, node) {
-  const date = '2027-02-' + (18 + index);
-  const today = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-  const daysAhead = (Date.parse(date) - Date.parse(today)) / 86400000;
-  if (daysAhead > 15 || daysAhead < 0) {
-    node.textContent = daysAhead < 0 ? '日期已過' : '上午／下午天氣將於預報範圍內顯示';
-    return;
-  }
-  node.textContent = '正在讀取 Open-Meteo 預報';
-  try {
-    if (!weatherCache.has(index)) weatherCache.set(index, await getForecast(index,date));
-    node.textContent = weatherCache.get(index);
-  } catch { node.textContent = '目前無法取得上午／下午預報'; }
-}
 
-let swipeStart;
-panel.addEventListener('touchstart', event => {
-  const target = event.target;
-  swipeStart = event.touches.length === 1 && !target.closest('button,a,summary,.map') ? event.touches[0] : null;
-}, {passive:true});
-panel.addEventListener('touchend', event => {
-  if (!swipeStart) return;
-  const touch = event.changedTouches[0];
-  const dx = touch.clientX - swipeStart.clientX;
-  const dy = touch.clientY - swipeStart.clientY;
-  swipeStart = null;
-  if (Math.abs(dx) > 60 && Math.abs(dx) > 1.5 * Math.abs(dy)) selectDay(active + (dx < 0 ? 1 : -1), true);
-}, {passive:true});
-panel.addEventListener('touchcancel', () => { swipeStart = null; });
-selectDay(0, false);
-</script>
-</body>
-</html>
+
+loadDailyWeather();
+</script></body></html>
