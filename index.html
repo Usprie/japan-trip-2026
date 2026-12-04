@@ -702,7 +702,7 @@ function showTab(id){updateDayStatus();document.querySelectorAll('.tabs button')
 
 
 
-(()=>{
+(async()=>{
  const key='kansai2026expenses_v1', $=id=>document.getElementById(id), form=$('expense-form'), f=form.elements;
  const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  const defaults=[
@@ -710,8 +710,7 @@ function showTab(id){updateDayStatus();document.querySelectorAll('.tabs button')
  {id:'umeda',title:'12/6 東横INN梅田中津2',date:'2026-12-03',category:'住宿',currency:'JPY',amount:5310,rate:0.2068,rateDate:'2026-12-03'},
  {id:'zen',title:'12/7–12/9 ＆zen.京都祇園',date:'2026-12-04',category:'住宿',currency:'TWD',amount:2755.24,rate:1},
  {id:'namba',title:'12/9 東横INN大阪なんば日本橋',date:'2026-12-04',category:'住宿',currency:'JPY',amount:5970,rate:0.2071,rateDate:'2026-12-04'}];
- let entries=defaults,editing=null,rateDate='',request=0;
- try{const raw=localStorage.getItem(key);if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed))entries=parsed}}catch(e){$('expense-error').textContent='無法讀取本機紀錄。'}
+ let entries=[],editing=null,rateDate='',request=0, ready=false, user=null, unsubscribe=null, collectionRef=null, generation=0;
  const cents=x=>Math.round(x.amount*x.rate*100),fmt=n=>'NT$ '+(n/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
  const node=(tag,text,cls)=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n};
  function renderExpenses(){
@@ -722,19 +721,49 @@ function showTab(id){updateDayStatus();document.querySelectorAll('.tabs button')
   for(const x of entries){const row=node('div','','expense-row'),info=node('div',''),right=node('div','','expense-right');
    info.append(node('strong',x.title),node('small',x.date+' · '+x.category+(x.currency==='JPY'?' · ¥'+x.amount.toLocaleString()+' × '+x.rate+'（'+(x.rateDate||x.date)+'）':'')));
    right.append(node('b',fmt(cents(x))));const actions=node('div','','expense-actions');
-   for(const [label,action] of [['修改',()=>open(x)],['刪除',()=>{if(confirm('刪除「'+x.title+'」？'))save(entries.filter(y=>y.id!==x.id))}]]){const b=node('button',label);b.type='button';b.onclick=action;actions.append(b)}
+   for(const [label,action] of [['修改',()=>open(x)],['刪除',()=>{if(confirm('刪除「'+x.title+'」？'))save(entries.filter(y=>y.id!==x.id))}]]){const b=node('button',label);b.type='button';b.onclick=action;b.disabled=!ready;actions.append(b)}
    right.append(actions);row.append(info,right);list.append(row);
   }
   if(!entries.length)list.append(node('p','尚無花費紀錄'));
  }
- function save(next){try{localStorage.setItem(key,JSON.stringify(next));entries=next;renderExpenses();$('expense-error').textContent='';return true}catch(e){$('expense-error').textContent='本機儲存失敗，紀錄未變更。';return false}}
+ function save(next){if(!ready||!user)return false;const before=new Map(entries.map(x=>[x.id,x])),after=new Map(next.map(x=>[x.id,x]));const batch=dbmod.writeBatch(db);for(const [id,x] of after)if(JSON.stringify(before.get(id))!==JSON.stringify(x))batch.set(dbmod.doc(collectionRef,id),x);for(const id of before.keys())if(!after.has(id))batch.delete(dbmod.doc(collectionRef,id));entries=next;renderExpenses();batch.commit().catch(e=>{$('expense-error').textContent='雲端寫入失敗：'+e.message});return true}
  function close(){request++;form.hidden=true;editing=null;$('expense-add').hidden=false}
- function open(x){request++;editing=x||null;form.reset();f.title.value=x?.title||'';f.date.value=x?.date||today();f.category.value=x?.category||'其他';f.currency.value=x?.currency||'TWD';f.amount.value=x?.amount||'';f.rate.value=x?.currency==='JPY'?x.rate:'';rateDate=x?.rateDate||'';$('expense-rate-status').textContent=rateDate?'匯率日期：'+rateDate:'';toggleCurrency(false);form.hidden=false;$('expense-add').hidden=true;f.title.focus()}
+ function open(x){if(!ready)return;request++;editing=x||null;form.reset();f.title.value=x?.title||'';f.date.value=x?.date||today();f.category.value=x?.category||'其他';f.currency.value=x?.currency||'TWD';f.amount.value=x?.amount||'';f.rate.value=x?.currency==='JPY'?x.rate:'';rateDate=x?.rateDate||'';$('expense-rate-status').textContent=rateDate?'匯率日期：'+rateDate:'';toggleCurrency(false);form.hidden=false;$('expense-add').hidden=true;f.title.focus()}
  async function fetchRate(){const token=++request,day=today();f.rate.value='';rateDate='';$('expense-rate-status').textContent='查詢中…';try{const res=await fetch('https://api.exchangerate-api.com/v4/latest/JPY');if(!res.ok)throw Error();const data=await res.json();const rate=Number(data.rates?.TWD);if(!Number.isFinite(rate)||rate<=0||data.date!==day)throw Error();if(token!==request)return;f.rate.value=rate;rateDate=day;$('expense-rate-status').textContent='市場參考匯率 · '+day}catch(e){if(token===request)$('expense-rate-status').textContent='今日匯率尚未取得，請手動輸入。'}}
  function toggleCurrency(auto){const j=f.currency.value==='JPY';$('expense-rate-box').hidden=!j;f.rate.required=j;if(auto){request++;if(j)fetchRate()}}
  f.currency.onchange=()=>toggleCurrency(true);f.rate.oninput=()=>{request++;rateDate=today();$('expense-rate-status').textContent='手動匯率 · '+rateDate};
  $('expense-fetch').onclick=fetchRate;$('expense-add').onclick=()=>open();$('expense-cancel').onclick=close;
  form.onsubmit=e=>{e.preventDefault();const amount=Number(f.amount.value),rate=f.currency.value==='JPY'?Number(f.rate.value):1;if(!f.title.value.trim()||!Number.isFinite(amount)||amount<=0||!Number.isFinite(rate)||rate<=0)return;const x={id:editing?.id||crypto.randomUUID(),title:f.title.value.trim(),date:f.date.value,category:f.category.value,currency:f.currency.value,amount,rate,rateDate:f.currency.value==='JPY'?(rateDate||today()):''};if(save(editing?entries.map(y=>y.id===editing.id?x:y):[...entries,x]))close()};
- renderExpenses();
+ 
+ const panel=$('expenses'), bar=node('div','','expense-total'), status=node('p','正在連線…'), login=node('button','Google 登入'), logout=node('button','登出'), migrate=node('button','匯入此裝置舊紀錄');
+ for(const b of [login,logout,migrate])b.type='button';
+ logout.hidden=true;migrate.hidden=true;bar.append(status,login,logout,migrate);panel.querySelector('.dayhead').after(bar);
+ $('expense-add').disabled=true;renderExpenses();
+ let dbmod,db,auth,authmod;
+ try{
+ const base='https://www.gstatic.com/firebasejs/11.10.0/';
+ const [appmod,am,dm]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);authmod=am;dbmod=dm;
+ const app=appmod.initializeApp({apiKey:"AIzaSyAHIeUZzPi3uCf2BeUzKjhQbBzGvYdHLdw",authDomain:"japan-trip-expenses-23988.firebaseapp.com",projectId:"japan-trip-expenses-23988",storageBucket:"japan-trip-expenses-23988.firebasestorage.app",messagingSenderId:"845462185482",appId:"1:845462185482:web:0e8e0222bd2113a3d2e1f3"});
+ auth=am.getAuth(app);try{db=dm.initializeFirestore(app,{localCache:dm.persistentLocalCache({tabManager:dm.persistentMultipleTabManager()})})}catch(e){db=dm.getFirestore(app)}
+ login.onclick=()=>am.signInWithPopup(auth,new am.GoogleAuthProvider()).catch(e=>{status.textContent='登入失敗：'+e.message});
+ logout.onclick=()=>{if(confirm('確定登出？請先確認花費已同步。'))am.signOut(auth).catch(e=>{status.textContent=e.message})};
+ function localEntries(){try{const raw=localStorage.getItem(key);const data=raw?JSON.parse(raw):null;return Array.isArray(data)?data:null}catch(e){return null}}
+ function valid(x){return x&&typeof x.id==='string'&&x.id.length>0&&!x.id.includes('/')&&typeof x.title==='string'&&Number.isFinite(x.amount)&&Number.isFinite(x.rate)}
+ am.onAuthStateChanged(auth,async u=>{
+ const g=++generation;if(unsubscribe)unsubscribe();unsubscribe=null;ready=false;user=u;entries=[];close();$('expense-add').disabled=true;renderExpenses();login.hidden=!!u;logout.hidden=!u;migrate.hidden=true;
+ if(!u){status.textContent='請登入 Google 帳號以同步花費';return}
+ status.textContent='正在載入雲端花費…';
+ const trip=dm.doc(db,'users',u.uid,'trips','2026-12-06-kansai');collectionRef=dm.collection(trip,'expenses');
+ try{
+ const old=localEntries();
+ const initial=old||defaults;
+ await dm.runTransaction(db,async tx=>{const meta=await tx.get(trip);if(meta.exists())return;for(const x of initial.filter(valid))tx.set(dm.doc(collectionRef,x.id),x);tx.set(trip,{initialized:true})});
+ }catch(e){if(g!==generation)return;status.textContent='初始化未確認，將嘗試讀取快取：'+e.message}
+ if(g!==generation)return;
+ unsubscribe=dm.onSnapshot(collectionRef,{includeMetadataChanges:true},snap=>{if(g!==generation)return;entries=snap.docs.map(d=>({...d.data(),id:d.id})).filter(valid);ready=true;$('expense-add').disabled=false;renderExpenses();status.textContent=(u.email||'Google 帳號')+' · '+(snap.metadata.hasPendingWrites?'等待同步':snap.metadata.fromCache?'離線快取':'雲端已同步');migrate.hidden=!localEntries()},e=>{ready=false;$('expense-add').disabled=true;renderExpenses();status.textContent='讀取失敗：'+e.message});
+ migrate.onclick=async()=>{if(!ready||!confirm('匯入此裝置舊紀錄？僅新增雲端不存在的項目，不覆蓋現有紀錄。'))return;const old=localEntries()||[];try{await dm.runTransaction(db,async tx=>{const refs=old.filter(valid).map(x=>[dm.doc(collectionRef,x.id),x]);const reads=await Promise.all(refs.map(([ref])=>tx.get(ref)));refs.forEach(([ref,x],i)=>{if(!reads[i].exists())tx.set(ref,x)})});localStorage.removeItem(key);migrate.hidden=true}catch(e){$('expense-error').textContent='匯入失敗：'+e.message}};
+ });
+ }catch(e){status.textContent='Firebase 載入失敗：'+e.message;login.disabled=true}
 })();
+
 </script></body></html>
